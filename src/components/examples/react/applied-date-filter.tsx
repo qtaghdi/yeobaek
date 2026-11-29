@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { Button, Input } from "src/components/ui/controls";
 import { useId, useState } from "react";
 import "src/components/examples/example.scss";
@@ -11,7 +12,7 @@ const runs = [
   { date: "2026-11-20", name: "배포 검증" },
 ];
 
-export const AppliedDateFilter = () => {
+const AppliedDateFilterContent = () => {
   const [draft, setDraft] = useState(initialRange);
   const [applied, setApplied] = useState(initialRange);
   const errorId = useId();
@@ -59,3 +60,5 @@ export const AppliedDateFilter = () => {
     </div>
   );
 };
+
+export const AppliedDateFilter = withExampleReadiness(AppliedDateFilterContent);

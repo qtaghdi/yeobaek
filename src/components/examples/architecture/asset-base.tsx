@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useCallback, useState } from "react";
 import "src/components/examples/example.scss";
 import "./asset-base.scss";
@@ -13,7 +14,7 @@ const messages: Record<Result, string> = {
   unavailable: "이 주소에서 이미지를 불러오지 못했습니다.",
 };
 
-export const AssetBaseExample = () => {
+const AssetBaseExampleContent = () => {
   const [mode, setMode] = useState<keyof typeof assets>("project");
   const [result, setResult] = useState<Result>("loading");
   const trackImage = useCallback((image: HTMLImageElement | null) => {
@@ -61,3 +62,5 @@ export const AssetBaseExample = () => {
     </div>
   );
 };
+
+export const AssetBaseExample = withExampleReadiness(AssetBaseExampleContent);

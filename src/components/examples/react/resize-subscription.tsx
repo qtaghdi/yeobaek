@@ -1,9 +1,10 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { Button } from "src/components/ui/controls";
 import { useEffect, useRef, useState } from "react";
 import "src/components/examples/example.scss";
 import "./resize-subscription.scss";
 
-export const ResizeSubscription = () => {
+const ResizeSubscriptionContent = () => {
   const [wide, setWide] = useState(true);
   const [observe, setObserve] = useState(false);
   const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
@@ -33,3 +34,5 @@ export const ResizeSubscription = () => {
     </div>
   );
 };
+
+export const ResizeSubscription = withExampleReadiness(ResizeSubscriptionContent);

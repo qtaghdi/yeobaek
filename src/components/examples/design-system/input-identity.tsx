@@ -1,9 +1,10 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { Button } from "src/components/ui/controls";
 import { useLayoutEffect, useRef, useState } from "react";
 import "src/components/examples/example.scss";
 import "../article-quality.scss";
 
-export const InputIdentityExample = () => {
+const InputIdentityExampleContent = () => {
   const input = useRef<HTMLInputElement>(null);
   const previous = useRef<HTMLInputElement | null>(null);
   const [replace, setReplace] = useState(false);
@@ -40,3 +41,5 @@ export const InputIdentityExample = () => {
     </div>
   );
 };
+
+export const InputIdentityExample = withExampleReadiness(InputIdentityExampleContent);

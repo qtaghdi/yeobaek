@@ -1,7 +1,9 @@
+import { useExampleReadiness, withExampleReadiness } from "src/components/examples/example-readiness";
 import { useState } from "react";
 import "src/components/examples/example.scss";
 
-export const SemanticControlsExample = () => {
+const SemanticControlsExampleContent = () => {
+  const ready = useExampleReadiness();
   const [fake, setFake] = useState(0);
   const [native, setNative] = useState(0);
 
@@ -9,7 +11,7 @@ export const SemanticControlsExample = () => {
     <div className="inline-example inline-example--comparison">
       <div>
         <p className="inline-example__caption">div · 의도된 실패</p>
-        <div className="inline-example__button" onClick={() => setFake((value) => value + 1)}>
+        <div className="inline-example__button" data-example-inactive={!ready || undefined} onClick={ready ? () => setFake((value) => value + 1) : undefined}>
           클릭 {fake}
         </div>
       </div>
@@ -22,3 +24,5 @@ export const SemanticControlsExample = () => {
     </div>
   );
 };
+
+export const SemanticControlsExample = withExampleReadiness(SemanticControlsExampleContent);

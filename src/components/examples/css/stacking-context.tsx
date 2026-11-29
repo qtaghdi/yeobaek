@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useState } from "react";
 import "./stacking-context.scss";
 
@@ -68,7 +69,7 @@ const Playground = (args: StackArgs) => (
   </div>
 );
 
-export const StackingContextExample = () => {
+const StackingContextExampleContent = () => {
   const [args, setArgs] = useState<StackArgs>(defaults);
   const [childDraft, setChildDraft] = useState(String(defaults.childZ));
   return <div className="example-workbench">
@@ -89,3 +90,5 @@ export const StackingContextExample = () => {
     <Playground {...args} />
   </div>;
 };
+
+export const StackingContextExample = withExampleReadiness(StackingContextExampleContent);

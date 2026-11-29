@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { Input, Slider } from "src/components/ui/controls";
 import { useState } from "react";
 import "src/components/examples/example.scss";
@@ -9,7 +10,7 @@ const samples = [
   { rule: "keep-all + text-wrap: balance", mode: "balance" },
 ];
 
-export const TextWrapPreview = () => {
+const TextWrapPreviewContent = () => {
   const [width, setWidth] = useState(55);
   const [sample, setSample] = useState("작은 화면에서도 패키지 매니저 이름을 읽기 쉽게 표시합니다.");
 
@@ -41,3 +42,5 @@ export const TextWrapPreview = () => {
     </div>
   );
 };
+
+export const TextWrapPreview = withExampleReadiness(TextWrapPreviewContent);

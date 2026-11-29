@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useState } from "react";
 import "src/components/examples/example.scss";
 import "./runtime-user.scss";
@@ -25,7 +26,7 @@ const payloads = {
   invalid: '{ "name": null }',
 };
 
-export const RuntimeUserExample = () => {
+const RuntimeUserExampleContent = () => {
   const [selected, setSelected] = useState<keyof typeof payloads>("invalid");
   const payload = payloads[selected];
   const response: unknown = JSON.parse(payload);
@@ -54,3 +55,5 @@ export const RuntimeUserExample = () => {
     </div>
   );
 };
+
+export const RuntimeUserExample = withExampleReadiness(RuntimeUserExampleContent);

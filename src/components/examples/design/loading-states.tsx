@@ -1,8 +1,9 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useState } from "react";
 import "src/components/examples/example.scss";
 import "./loading-states.scss";
 
-export const LoadingStatesExample = () => {
+const LoadingStatesExampleContent = () => {
   const [loaded, setLoaded] = useState(false);
   const cardContent = <><strong>문서 제목</strong><p>문서의 설명과 작성 정보입니다.</p><span>읽기 →</span></>;
   return (
@@ -28,3 +29,5 @@ export const LoadingStatesExample = () => {
     </div>
   );
 };
+
+export const LoadingStatesExample = withExampleReadiness(LoadingStatesExampleContent);

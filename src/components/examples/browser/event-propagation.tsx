@@ -1,8 +1,9 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useState } from "react";
 import "src/components/examples/example.scss";
 import "./event-propagation.scss";
 
-export const EventPropagationExample = () => {
+const EventPropagationExampleContent = () => {
   const [stop, setStop] = useState(false);
   const [entries, setEntries] = useState<string[]>([]);
   const lastClick = entries.slice(entries.lastIndexOf("부모 캡처"));
@@ -32,3 +33,5 @@ export const EventPropagationExample = () => {
     </div>
   );
 };
+
+export const EventPropagationExample = withExampleReadiness(EventPropagationExampleContent);

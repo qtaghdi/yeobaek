@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useState } from "react";
 import "src/components/examples/example.scss";
 
@@ -31,10 +32,12 @@ const ButtonTrial = ({ mode }: { mode: "native" | "aria-only" | "guarded" }) => 
   );
 };
 
-export const DisabledStateExample = () => (
+const DisabledStateExampleContent = () => (
   <div className="inline-example">
     <ButtonTrial mode="native" />
     <ButtonTrial mode="aria-only" />
     <ButtonTrial mode="guarded" />
   </div>
 );
+
+export const DisabledStateExample = withExampleReadiness(DisabledStateExampleContent);

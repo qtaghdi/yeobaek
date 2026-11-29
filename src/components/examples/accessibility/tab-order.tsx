@@ -1,7 +1,8 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useState } from "react";
 import "src/components/examples/example.scss";
 
-export const TabOrderExample = () => {
+const TabOrderExampleContent = () => {
   const [skip, setSkip] = useState(false);
   return (
     <div className="inline-example">
@@ -19,3 +20,5 @@ export const TabOrderExample = () => {
     </div>
   );
 };
+
+export const TabOrderExample = withExampleReadiness(TabOrderExampleContent);
