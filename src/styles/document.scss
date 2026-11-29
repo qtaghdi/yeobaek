@@ -73,6 +73,7 @@ header.header { border-block-end: 1px solid var(--border); }
   :where(p, li):not(.not-content *, .example-frame *, .visual-story *) :is(code, a) { overflow-wrap: anywhere; }
   :where(p, li):not(.not-content *, .example-frame *, .visual-story *) > code { white-space: break-spaces; }
   :where(th, td) { line-height: 1.65; overflow-wrap: anywhere; vertical-align: top; }
+  :where(td) time { white-space: nowrap; }
   :where(p) + :where(p):not(.not-content *, .example-frame *, .visual-story *, [data-footnotes] *) { margin-block-start: 1.05rem; }
   :where(table) { font-size: .92em; }
   :where(p, li):not(.not-content *, .example-frame *, .visual-story *) > strong {

@@ -51,6 +51,16 @@ try {
       assert.ok(response?.ok(), `${route}: document response failed`);
       await page.locator(".main-pane").first().waitFor();
       await page.evaluate(() => document.fonts.ready);
+      if (route === "/yeobaek/css/rendering-strategies/") {
+        const timeline = page.locator("table").filter({ hasText: "1300ms" });
+        const times = await timeline.locator("time").evaluateAll(elements => elements.map(element => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return { value: element.textContent, lines: [...range.getClientRects()].filter(rect => rect.width > 0).length };
+        }));
+        assert.deepEqual(times, ["100ms", "500ms", "900ms", "1300ms"].map(value => ({ value, lines: 1 })));
+        assert.ok(await timeline.evaluate(element => element.scrollWidth <= element.clientWidth + 2));
+      }
       if (route === "/yeobaek/css/text-wrap/") {
         const heading = page.locator(".sl-markdown-content h2").filter({ hasText: "한글은 다 표시됐는데 왜 읽기 불편할까?" });
         await heading.locator("xpath=..").locator(".sl-anchor-link").waitFor({ state: "attached" });
