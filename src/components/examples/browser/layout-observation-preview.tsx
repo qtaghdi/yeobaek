@@ -1,9 +1,10 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { Checkbox } from "src/components/ui/controls";
 import { useEffect, useRef, useState } from "react";
 import "src/components/examples/example.scss";
 import "./layout-observation-preview.scss";
 
-export const LayoutObservationPreview = () => {
+const LayoutObservationPreviewContent = () => {
   const sampleRef = useRef<HTMLDivElement>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [contentWidth, setContentWidth] = useState<number>();
@@ -49,3 +50,5 @@ export const LayoutObservationPreview = () => {
     </div>
   );
 };
+
+export const LayoutObservationPreview = withExampleReadiness(LayoutObservationPreviewContent);

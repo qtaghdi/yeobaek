@@ -1,9 +1,10 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useState } from "react";
 import { Button } from "src/components/ui/controls";
 import "src/components/examples/example.scss";
 import "../article-quality.scss";
 
-export const ViewportUnitsExample = () => {
+const ViewportUnitsExampleContent = () => {
   const [expanded, setExpanded] = useState(true);
   const current = expanded ? 700 : 800;
   const values = [["vh / lvh", 800], ["svh", 700], ["dvh", current]] as const;
@@ -28,3 +29,5 @@ export const ViewportUnitsExample = () => {
     </div>
   );
 };
+
+export const ViewportUnitsExample = withExampleReadiness(ViewportUnitsExampleContent);

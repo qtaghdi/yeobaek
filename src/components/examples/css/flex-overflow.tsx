@@ -1,7 +1,8 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useState } from "react";
 import "src/components/examples/example.scss";
 
-export const FlexOverflowExample = () => {
+const FlexOverflowExampleContent = () => {
   const [width, setWidth] = useState(300);
   const [shrink, setShrink] = useState(false);
   return (
@@ -26,3 +27,5 @@ export const FlexOverflowExample = () => {
     </div>
   );
 };
+
+export const FlexOverflowExample = withExampleReadiness(FlexOverflowExampleContent);

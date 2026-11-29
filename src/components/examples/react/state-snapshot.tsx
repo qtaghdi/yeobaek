@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useState } from "react";
 import "src/components/examples/example.scss";
 import "./state-snapshot.scss";
@@ -14,7 +15,7 @@ const Trace = ({ before, functional }: { before: number | null; functional: bool
   </div>
 );
 
-export const StateSnapshotExample = () => {
+const StateSnapshotExampleContent = () => {
   const [direct, setDirect] = useState(0);
   const [functional, setFunctional] = useState(0);
   const [directBefore, setDirectBefore] = useState<number | null>(null);
@@ -52,3 +53,5 @@ export const StateSnapshotExample = () => {
     </div>
   );
 };
+
+export const StateSnapshotExample = withExampleReadiness(StateSnapshotExampleContent);

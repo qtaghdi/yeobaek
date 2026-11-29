@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useId, useState } from "react";
 import "./focus-ring.scss";
 
@@ -46,7 +47,7 @@ const focusModes = [
   { value: "outline-removed", label: "포커스 제거" },
 ] as const;
 
-export const FocusRingExample = () => {
+const FocusRingExampleContent = () => {
   const [mode, setMode] = useState<(typeof focusModes)[number]["value"]>("comparison");
   const [disableSecond, setDisableSecond] = useState(false);
   const group = useId();
@@ -81,3 +82,5 @@ export const FocusRingExample = () => {
     </div>
   );
 };
+
+export const FocusRingExample = withExampleReadiness(FocusRingExampleContent);

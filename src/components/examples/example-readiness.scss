@@ -1,0 +1,32 @@
+.example-readiness {
+  position: relative;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  &__status {
+    position: absolute;
+    inset-block-start: calc(-1 * clamp(.875rem, 2.5vw, 1.25rem) + 1px);
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: .75rem;
+    line-height: .875rem;
+  }
+
+  .example-frame &:disabled :is(button, input, select, textarea):disabled,
+  &:disabled [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  &:disabled :is(button, input, select, textarea):not(.example-choices__options input) {
+    opacity: .55;
+  }
+
+  &:disabled [data-example-inactive="true"] {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+}

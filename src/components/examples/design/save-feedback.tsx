@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useRef, useState } from "react";
 import "src/components/examples/example.scss";
 import "./save-feedback.scss";
@@ -9,7 +10,7 @@ const feedback = {
   error: "저장하지 못했습니다. 다시 시도해 주세요.",
 } as const;
 
-export const SaveFeedbackExample = () => {
+const SaveFeedbackExampleContent = () => {
   const [phase, setPhase] = useState<keyof typeof feedback>("idle");
   const respond = useRef<((saved: boolean) => void) | null>(null);
   const pending = phase === "pending";
@@ -62,3 +63,5 @@ export const SaveFeedbackExample = () => {
     </div>
   );
 };
+
+export const SaveFeedbackExample = withExampleReadiness(SaveFeedbackExampleContent);

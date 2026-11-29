@@ -48,6 +48,17 @@ const ProductPage = () => (
 
 물론 위 구조만으로 모든 데이터 호출이 자동으로 스트리밍되는 것은 아닙니다. 프레임워크와 데이터 로딩 방식이 지원해야 합니다. 스켈레톤과 실제 리뷰 영역의 크기가 크게 다르면 사용자가 느끼는 화면 품질도 낮아질 수 있습니다.
 
+상품 정보는 100ms, 리뷰는 900ms에 준비되고, 상품 필터의 이벤트 연결에 HTML을 받은 뒤 400ms가 걸리는 가상의 상황을 생각해봅시다. 전송 시간은 생략하고 상품 영역의 동작을 먼저 연결할 수 있다고 가정하겠습니다. 서버가 모든 데이터를 기다리는 경우와 상품 정보부터 보내는 경우를 비교하면 다음과 같습니다.
+
+| 시점 | 모든 데이터를 기다리는 SSR | Streaming |
+| --- | --- | --- |
+| <time dateTime="PT0.1S">100ms</time> | 리뷰 응답 대기 | 상품 정보와 리뷰 스켈레톤 표시 |
+| <time dateTime="PT0.5S">500ms</time> | 리뷰 응답 대기 | 상품 필터 조작 가능 |
+| <time dateTime="PT0.9S">900ms</time> | 완성된 HTML 표시 | 리뷰 HTML 도착 |
+| <time dateTime="PT1.3S">1300ms</time> | 상품 필터 조작 가능 | 상품 정보와 리뷰 표시 유지 |
+
+이 수치는 원리를 설명하기 위한 가정이지 실제 측정 결과가 아닙니다. Streaming은 HTML의 전달 순서를 바꾸는 방식이고, 각 영역이 조작 가능한 시점은 해당 영역의 JavaScript와 hydration에 따라 달라집니다. React의 [renderToPipeableStream 문서](https://react.dev/reference/react-dom/server/renderToPipeableStream)에서 Suspense 경계가 준비되지 않은 부분을 나중에 보내는 방식을 확인할 수 있습니다.
+
 ## Server Component는 SSR이랑 같은 말일까?
 
 React Server Components는 컴포넌트를 어떤 실행 환경에서 처리하는지에 관한 모델입니다. 서버 컴포넌트의 JavaScript를 브라우저 번들에 그대로 포함할 필요가 없도록 할 수 있습니다. 상태 변경과 이벤트 핸들러처럼 브라우저에서 실행할 코드가 있다면 클라이언트 컴포넌트가 필요합니다.

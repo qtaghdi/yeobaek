@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { Button } from "src/components/ui/controls";
 import { useState } from "react";
 import "src/components/examples/example.scss";
@@ -14,7 +15,7 @@ const errorMessages = new Map([
   ["NOT_AVAILABLE", "지금은 사용할 수 없는 기능입니다."],
 ]);
 
-export const ErrorFeedback = () => {
+const ErrorFeedbackContent = () => {
   const [response, setResponse] = useState<(typeof responses)[number]>(responses[0]);
   const userMessage = errorMessages.get(response.code) ?? "요청을 처리하지 못했습니다. 다시 시도해주세요.";
 
@@ -43,3 +44,5 @@ export const ErrorFeedback = () => {
     </div>
   );
 };
+
+export const ErrorFeedback = withExampleReadiness(ErrorFeedbackContent);

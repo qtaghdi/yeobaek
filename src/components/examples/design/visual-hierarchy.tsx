@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { useId, useState } from "react";
 import "./visual-hierarchy.scss";
 
@@ -71,7 +72,7 @@ const stageLabels: Record<Stage, string> = {
   after: "개선 후",
 };
 
-export const VisualHierarchyExample = () => {
+const VisualHierarchyExampleContent = () => {
   const [stage, setStage] = useState<Stage>("before");
   const group = useId();
 
@@ -94,3 +95,5 @@ export const VisualHierarchyExample = () => {
     </div>
   );
 };
+
+export const VisualHierarchyExample = withExampleReadiness(VisualHierarchyExampleContent);

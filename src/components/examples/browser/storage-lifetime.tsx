@@ -1,10 +1,11 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { Button } from "src/components/ui/controls";
 import { useState } from "react";
 import { initialStorage, updateStorage, maxTabs, type StorageAction } from "src/components/examples/browser/storage-model";
 import "src/components/examples/example.scss";
 import "./storage-lifetime.scss";
 
-export const StorageLifetime = () => {
+const StorageLifetimeContent = () => {
   const [state, setState] = useState(initialStorage);
   const dispatch = (action: StorageAction) => setState(previous => updateStorage(previous, action));
   const active = state.tabs.find(tab => tab.id === state.activeId)!;
@@ -66,3 +67,5 @@ export const StorageLifetime = () => {
     </div>
   );
 };
+
+export const StorageLifetime = withExampleReadiness(StorageLifetimeContent);

@@ -5,6 +5,7 @@ export default {
   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401": { "title": "MDN: 401 Unauthorized", "summary": "요청에 유효한 인증 정보가 없을 때의 HTTP 응답과 인증 방식 안내를 설명합니다." },
   "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403": { "title": "MDN: 403 Forbidden", "summary": "서버가 요청을 이해했지만 정책 등으로 처리를 거부하는 응답과 401의 차이를 설명합니다." },
   "https://react.dev/reference/react-dom/client/hydrateRoot": { "title": "React: hydrateRoot", "summary": "서버에서 생성한 HTML에 React 상태와 이벤트 동작을 연결하는 API입니다." },
+  "https://react.dev/reference/react-dom/server/renderToPipeableStream": { "title": "React: renderToPipeableStream", "summary": "Suspense 경계로 준비된 HTML부터 전송하고 지연된 영역을 나중에 전달하는 서버 렌더링 API입니다." },
   "https://github.com/Oddmash/oddmash-ui/releases/tag/v0.12.0": { "title": "Oddmash UI 0.12.0", "summary": "Input의 장식용 leadingIcon 슬롯이 공개된 릴리스입니다." },
   "https://github.com/Oddmash/oddmash-ui/releases/tag/v0.11.0": { "title": "Oddmash UI 0.11.0", "summary": "Tooltip과 정적 HTML 컨트롤러가 공개된 릴리스입니다." },
   "https://github.com/Oddmash/oddmash-ui/issues/152": { "title": "Oddmash UI #152", "summary": "기존 링크의 조작 계약을 유지하는 Tooltip 및 정적 HTML 컨트롤러 요청입니다." },

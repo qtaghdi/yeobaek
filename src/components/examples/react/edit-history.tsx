@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { Button } from "src/components/ui/controls";
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import "src/components/examples/example.scss";
@@ -14,7 +15,7 @@ const arrowSteps: Record<string, Point | undefined> = {
 const clamp = (position: number) => Math.max(17, Math.min(83, Math.round(position)));
 const positionOf = (point: Point) => ({ left: `${point.x}%`, top: `${point.y}%` });
 
-export const EditHistory = () => {
+const EditHistoryContent = () => {
   const [positions, setPositions] = useState([initialPoint]);
   const [preview, setPreview] = useState<Point>();
   const board = useRef<HTMLDivElement>(null);
@@ -107,3 +108,5 @@ export const EditHistory = () => {
     </div>
   );
 };
+
+export const EditHistory = withExampleReadiness(EditHistoryContent);

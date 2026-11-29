@@ -1,10 +1,12 @@
+import { useExampleReadiness, withExampleReadiness } from "src/components/examples/example-readiness";
 import { mountTooltip } from "src/components/ui/tooltip-controller";
 import { Button } from "src/components/ui/controls";
 import { useEffect, useRef, useState } from "react";
 import "src/components/examples/example.scss";
 import "../article-quality.scss";
 
-export const ReferenceTooltipExample = () => {
+const ReferenceTooltipExampleContent = () => {
+  const ready = useExampleReadiness();
   const trigger = useRef<HTMLAnchorElement>(null);
   const panel = useRef<HTMLSpanElement>(null);
   const [enabled, setEnabled] = useState(true);
@@ -32,7 +34,7 @@ export const ReferenceTooltipExample = () => {
     <div className="inline-example article-quality">
       <div className="article-quality__sample">
         <span id="example-reference-hint">예제 내 이동입니다.</span>
-        <a ref={trigger} href="#example-reference-result" aria-describedby="example-reference-hint" onClick={event => { event.preventDefault(); setActivations(value => value + 1); }}>가이드 참고 링크</a>
+        <a ref={trigger} href={ready ? "#example-reference-result" : undefined} role={ready ? undefined : "link"} aria-disabled={!ready || undefined} aria-describedby="example-reference-hint" onClick={event => { event.preventDefault(); setActivations(value => value + 1); }}>가이드 참고 링크</a>
         <span ref={panel} id="example-reference-tip" className="yb-tooltip" hidden>원본 가이드의 부가 설명입니다.</span>
         <Button type="button" className="inline-example__button" onClick={() => setEnabled(value => !value)}>{enabled ? "툴팁 연결 해제" : "툴팁 연결"}</Button>
       </div>
@@ -45,3 +47,5 @@ export const ReferenceTooltipExample = () => {
     </div>
   );
 };
+
+export const ReferenceTooltipExample = withExampleReadiness(ReferenceTooltipExampleContent);

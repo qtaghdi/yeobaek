@@ -1,3 +1,4 @@
+import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { Button } from "src/components/ui/controls";
 import { useState } from "react";
 import "src/components/examples/example.scss";
@@ -8,7 +9,7 @@ const keywords = ["펜", "노트"] as const;
 type Keyword = typeof keywords[number];
 type Lookup = { keyword: Keyword; key: string; reused: boolean; items: string[] };
 
-export const QueryKeyCache = () => {
+const QueryKeyCacheContent = () => {
   const [includeKeyword, setIncludeKeyword] = useState(true);
   const [entries, setEntries] = useState(new Map<string, string[]>());
   const [lookup, setLookup] = useState<Lookup | null>(null);
@@ -54,3 +55,5 @@ export const QueryKeyCache = () => {
     </div>
   );
 };
+
+export const QueryKeyCache = withExampleReadiness(QueryKeyCacheContent);
