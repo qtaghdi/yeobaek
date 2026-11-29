@@ -38,7 +38,7 @@
     cursor: pointer;
   }
 
-  &__button:hover {
+  &__button:not(:disabled):hover {
     background: var(--selection);
   }
 

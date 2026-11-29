@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Radio } from "src/components/ui/controls";
 import "./diagnostic-comparison.scss";
 
@@ -11,7 +11,9 @@ const keyOf = ({ path, rule }: Diagnostic) => JSON.stringify([path, rule]);
 
 export const DiagnosticComparison = () => {
   const name = useId();
+  const [ready, setReady] = useState(false);
   const [matches, setMatches] = useState(true);
+  useEffect(() => { setReady(true); }, []);
   const candidate = matches
     ? reference
     : [reference[0], { path: "reports/list.ts", rule: "no-deep-import" }];
@@ -23,8 +25,8 @@ export const DiagnosticComparison = () => {
   return (
     <div className="example-workbench diagnostic-comparison" data-match={matches}>
       <div className="example-workbench__controls">
-        <fieldset className="example-choices">
-          <legend>후보 결과</legend>
+        <fieldset className="example-choices" disabled={!ready}>
+          <legend>후보 결과{!ready && <> · <span role="status">예제를 준비하는 중입니다.</span></>}</legend>
           <div className="example-choices__options">
             <label>
               <Radio name={name} checked={matches} onChange={() => setMatches(true)} />
