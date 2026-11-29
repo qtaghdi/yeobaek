@@ -7,6 +7,7 @@ import { auditArticleVisuals } from "./article-visuals-audit.mjs";
 import { auditExamplesInContext } from "./browser-examples-in-context.mjs";
 import { auditSearchRaces } from "./browser-search-races.mjs";
 import { runMotionNetworkAudit } from "./motion-network-audit.mjs";
+import { auditPriorityExampleReadiness } from "./priority-example-readiness.mjs";
 
 const root = fileURLToPath(new URL("../dist/", import.meta.url));
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
@@ -740,6 +741,7 @@ try {
     await slowPage.close();
   }
   await auditExamplesInContext(browser, origin, layoutScreenshotDir);
+  await auditPriorityExampleReadiness(browser, origin, layoutScreenshotDir);
   const referencePage = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
   try {
     await referencePage.goto(origin + "/yeobaek/css/text-wrap/");

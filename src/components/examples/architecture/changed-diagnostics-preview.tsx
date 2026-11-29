@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Radio } from "src/components/ui/controls";
 import "./changed-diagnostics-preview.scss";
 
@@ -14,13 +14,15 @@ const scenarios = [
 
 export const ChangedDiagnosticsPreview = () => {
   const name = useId();
+  const [ready, setReady] = useState(false);
   const [scenario, setScenario] = useState<(typeof scenarios)[number]>(scenarios[0]);
+  useEffect(() => { setReady(true); }, []);
 
   return (
     <div className="example-workbench changed-diagnostics-preview" data-change={scenario.id}>
       <div className="example-workbench__controls">
-        <fieldset className="example-choices">
-          <legend>변경 종류</legend>
+        <fieldset className="example-choices" disabled={!ready}>
+          <legend>변경 종류{!ready && <> · <span role="status">예제를 준비하는 중입니다.</span></>}</legend>
           <div className="example-choices__options">
             {scenarios.map((mode) => (
               <label key={mode.id}>

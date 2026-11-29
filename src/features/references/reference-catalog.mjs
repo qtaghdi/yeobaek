@@ -81,6 +81,10 @@ export default {
     "title": "MDN: Web Storage API",
     "summary": "localStorage와 sessionStorage의 저장 범위, 생명주기 및 문자열 기반 API를 설명합니다."
   },
+  "https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event": {
+    "title": "MDN: storage 이벤트",
+    "summary": "같은 저장 영역을 공유하는 다른 문서의 값이 변경됐을 때 전달되는 이벤트와 localStorage 및 sessionStorage의 대상 범위를 설명합니다."
+  },
   "https://github.com/Oddmash/interaction-inspector/issues/13": {
     "title": "Interaction Inspector #13",
     "summary": "검사한 요소와 필터링된 이벤트만 Markdown으로 내보내도록 범위를 제한하는 기능 제안입니다."

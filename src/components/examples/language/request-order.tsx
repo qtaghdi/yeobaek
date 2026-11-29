@@ -5,6 +5,7 @@ type Result = "대기" | "B 조회 중" | "A 결과" | "B 결과" | "A 오류" |
 type Scenario = "success" | "A" | "B";
 
 export const RequestOrderExample = () => {
+  const [ready, setReady] = useState(false);
   const [naive, setNaive] = useState<Result>("대기");
   const [latest, setLatest] = useState<Result>("대기");
   const [running, setRunning] = useState<Scenario | null>(null);
@@ -17,8 +18,9 @@ export const RequestOrderExample = () => {
     timers.current = [];
   };
 
-  useEffect(() => () => {
-    timers.current.forEach(clearTimeout);
+  useEffect(() => {
+    setReady(true);
+    return () => timers.current.forEach(clearTimeout);
   }, []);
 
   const run = (scenario: Scenario) => {
@@ -47,13 +49,13 @@ export const RequestOrderExample = () => {
   return (
     <div className="inline-example">
       <div className="inline-example__row">
-        <button type="button" className="inline-example__button" onClick={() => run("success")}>
+        <button type="button" className="inline-example__button" disabled={!ready} onClick={() => run("success")}>
           {running === "success" ? "다시 재현" : "응답 순서 재현"}
         </button>
-        <button type="button" className="inline-example__button" onClick={() => run("A")}>
+        <button type="button" className="inline-example__button" disabled={!ready} onClick={() => run("A")}>
           A 실패 재현
         </button>
-        <button type="button" className="inline-example__button" onClick={() => run("B")}>
+        <button type="button" className="inline-example__button" disabled={!ready} onClick={() => run("B")}>
           B 실패 재현
         </button>
       </div>
@@ -68,7 +70,7 @@ export const RequestOrderExample = () => {
         </div>
       </div>
       <ol className="inline-example__log">
-        {events.length ? events.map((event) => <li key={event}>{event}</li>) : <li>버튼을 눌러 확인하세요.</li>}
+        {events.length ? events.map((event) => <li key={event}>{event}</li>) : <li><span role="status">{ready ? "버튼을 눌러 확인하세요." : "예제를 준비하는 중입니다."}</span></li>}
       </ol>
     </div>
   );
