@@ -1,5 +1,6 @@
 import { withExampleReadiness } from "src/components/examples/example-readiness";
 import { Input, Slider } from "src/components/ui/controls";
+import { JuliyaText } from "@oddmash/juliya/react";
 import { useState } from "react";
 import "src/components/examples/example.scss";
 import "./text-wrap-preview.scss";
@@ -34,11 +35,19 @@ const TextWrapPreviewContent = () => {
       {samples.map(({ rule, mode }) => (
         <figure className="text-wrap-preview__sample" key={mode}>
           <figcaption><code>{rule}</code></figcaption>
-          <p className="text-wrap-preview__text" data-wrap-mode={mode} style={{ inlineSize: `${width}%` }}>
+          <p lang="ko" className="text-wrap-preview__text" data-wrap-mode={mode} style={{ inlineSize: `${width}%` }}>
             {sample || "\u00a0"}
           </p>
         </figure>
       ))}
+      <figure className="text-wrap-preview__sample">
+        <figcaption><code>Juliya 0.4.4 (balanced)</code></figcaption>
+        <JuliyaText as="p" locale="ko" strategy="balanced" breakLongWords
+          className="text-wrap-preview__text" data-wrap-mode="juliya"
+          style={{ inlineSize: `${width}%`, whiteSpace: "normal", textWrap: "wrap" }}>
+          {sample || "\u00a0"}
+        </JuliyaText>
+      </figure>
     </div>
   );
 };
