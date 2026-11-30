@@ -14,6 +14,8 @@ import VisualStory from "src/components/visuals/visual-story.astro";
 
 ## vh, svh, lvh, dvh
 
+<VisualStory story="viewport" />
+
 - `vh`: 뷰포트 높이 단위. 현대 CSS에서 기본 viewport 단위는 큰 뷰포트 기준과 연결됩니다.
 - `svh`: 브라우저 UI가 펼쳐진 작은 뷰포트 기준.
 - `lvh`: 브라우저 UI가 접힌 큰 뷰포트 기준.
@@ -33,7 +35,15 @@ import VisualStory from "src/components/visuals/visual-story.astro";
 
 [MDN: CSS length](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length)
 
-<VisualStory story="viewport" />
+## 주소창이 펼쳐진 순간의 높이를 계산해봅시다
+
+작은 뷰포트를 700px, 큰 뷰포트를 800px로 놓고 주소창을 접거나 펼쳐 봅시다. 각 단위의 박스 높이와 현재 보이는 영역을 비교할 수 있습니다.
+
+<ExampleFrame label="모바일 뷰포트 단위 비교">
+  <ViewportUnitsExample client:load />
+</ExampleFrame>
+
+작은 높이에서 늘어나지 않는 배치를 원한다면 svh가 도움이 될 수 있고, 주소창이 접힐 때 남는 공간까지 맞추려면 dvh를 고려합니다. 실제 브라우저에서 키보드가 열리는 경우는 별도의 뷰포트 정책과 레이아웃 검증이 필요합니다. [MDN: CSS 길이 단위](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length)
 
 ## 화면을 채우는 것과 내용을 보여주는 것
 
@@ -41,12 +51,4 @@ import VisualStory from "src/components/visuals/visual-story.astro";
 
 [관련 이슈 · oddmash-website #30](https://github.com/Oddmash/oddmash-website/issues/30)
 
-## 주소창이 펼쳐진 순간의 높이를 계산해봅시다
-
-아래는 작은 뷰포트 700px, 큰 뷰포트 800px을 가정한 설명 모델입니다. 실제 기기의 측정값이 아닙니다. 주소창을 접거나 펼쳐 보세요. 각 단위의 박스 높이와 현재 보이는 영역의 차이를 확인할 수 있습니다.
-
-<ExampleFrame label="모바일 뷰포트 단위 비교">
-  <ViewportUnitsExample client:load />
-</ExampleFrame>
-
-작은 높이에서 늘어나지 않는 배치를 원한다면 svh가 도움이 될 수 있고, 주소창이 접힐 때 남는 공간까지 맞추려면 dvh를 고려합니다. 실제 브라우저에서 키보드가 열리는 경우는 별도의 뷰포트 정책과 레이아웃 검증이 필요합니다. [MDN: CSS 길이 단위](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length)
+하단 버튼이 주소창 아래로 밀리는 화면이라면 실제 주소창이 펼쳐진 상태에서 버튼을 볼 수 있도록 높이를 잡아보세요. 내용이 길어져 화면을 넘어가더라도 스크롤해서 버튼까지 갈 수 있어야 합니다.
