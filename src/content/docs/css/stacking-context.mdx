@@ -7,7 +7,9 @@ import VisualStory from "src/components/visuals/visual-story.astro";
 import ExampleFrame from "src/components/examples/example-frame.astro";
 import { StackingContextExample } from "src/components/examples/css/stacking-context";
 
-헤더 뒤로 모달이 숨어서 `z-index: 9999`를 줬습니다. 안 나옵니다.
+모달이 헤더 뒤에 숨었습니다. `z-index: 9999`를 넣으면 해결되겠죠?
+
+안 됩니다.
 
 > 그럼 9를 하나 더 붙이면 되나?
 
@@ -46,7 +48,7 @@ import { StackingContextExample } from "src/components/examples/css/stacking-con
 
 모달이 다른 영역에 가려져 있다면 먼저 조상 요소 중 누가 별도의 쌓임 맥락을 만들고 있는지 찾아봅시다. 모달을 공통 오버레이 영역에 배치하는 방법도 있습니다. 숫자를 올리는 것보다 비교되는 범위를 바꾸는 것이 중요한 상황이죠.
 
-Portal로 모달을 옮겨도 일은 끝나지 않습니다. 브라우저에서 실제로 어느 부모 아래에 들어갔는지 보고, 그 부모의 쌓임 맥락을 확인해야 합니다. 화면에서 위에 보인다면 이번에는 Tab을 눌러보세요. 쌓이는 순서를 고쳤다고 포커스가 따라오지는 않습니다.
+Portal을 붙였다고 다 해결됐다고 생각하진 않으셨으면 좋겠습니다. DOM에서 모달이 실제로 어느 부모 아래에 있는지 확인하고, 화면에서 위로 올라왔다면 그다음엔 Tab도 눌러보세요. `z-index`를 해결한 것과 포커스까지 해결한 건 다른 얘기거든요.
 
 ## Toast와 모달이 동시에 나왔다면?
 
