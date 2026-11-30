@@ -761,7 +761,7 @@ try {
     await input.scrollIntoViewIfNeeded();
     await referencePage.locator("astro-island[ssr]:has(.text-wrap-preview)").waitFor({ state: "detached" });
     await input.fill("긴기술용어와 짧은 문장");
-    await referencePage.waitForFunction(() => [...document.querySelectorAll(".text-wrap-preview__text")].every(node => node.textContent.trim() === "긴기술용어와 짧은 문장") && document.querySelectorAll(".text-wrap-preview__text").length === 3);
+    await referencePage.waitForFunction(() => [...document.querySelectorAll(".text-wrap-preview__text")].every(node => node.textContent.trim() === "긴기술용어와 짧은 문장") && document.querySelectorAll(".text-wrap-preview__text").length === 4);
     const related = referencePage.getByRole("navigation", { name: "관련 글", exact: true });
     const link = related.getByRole("link").first();
     await link.focus();

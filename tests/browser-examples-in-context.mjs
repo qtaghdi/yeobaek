@@ -77,36 +77,100 @@ export const auditExamplesInContext = async (browser, origin, screenshotDir) => 
 
     const wrap = await go("css/text-wrap", "카드 폭에 따른 CSS 줄바꿈");
     const slider = wrap.getByRole("slider", { name: "카드 폭" });
+    const wrapInput = wrap.getByLabel("비교할 문장");
+    const originalSample = await wrapInput.inputValue();
+    await page.evaluate(() => document.fonts.ready);
+    const settleWrap = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve)))));
     const wrapMetrics = () => wrap.locator("[data-wrap-mode]").evaluateAll(cards => cards.map(card => {
       const range = document.createRange();
       const rows = new Map();
-      const text = card.firstChild;
-      for (let index = 0; index < text.length; index++) {
-        range.setStart(text, index);
-        range.setEnd(text, index + 1);
-        const { top, width } = range.getBoundingClientRect();
-        if (width) rows.set(top, (rows.get(top) ?? "") + text.data[index]);
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      const style = getComputedStyle(card);
+      const box = card.getBoundingClientRect();
+      const left = box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+      const right = box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+      let contained = true;
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        for (let index = 0; index < text.length; index++) {
+          range.setStart(text, index);
+          range.setEnd(text, index + 1);
+          const rect = range.getBoundingClientRect();
+          if (!rect.width) continue;
+          rows.set(rect.top, (rows.get(rect.top) ?? "") + text.data[index]);
+          if (rect.left < left - 1 || rect.right > right + 1) contained = false;
+        }
       }
       return {
-        lines: [...rows.values()],
+        lines: [...rows.values()].map(line => line.trim()),
         width: card.clientWidth,
-        text: card.textContent.trim(),
-        wordBreak: getComputedStyle(card).wordBreak,
-        wrapStyle: getComputedStyle(card).textWrapStyle,
+        contentWidth: right - left,
+        text: card.textContent,
+        font: style.font,
+        lang: card.closest("[lang]")?.lang,
+        wordBreak: style.wordBreak,
+        wrapStyle: style.textWrapStyle,
+        breaks: card.querySelectorAll("br").length,
+        contained,
+        autoWrapped: card.hasAttribute("data-juliya-wrapped"),
       };
     }));
     await slider.press("Home");
+    await settleWrap();
     const narrow = await wrapMetrics();
     assert.notDeepEqual(narrow[0].lines, narrow[1].lines);
     if (screenshotDir) await wrap.screenshot({ path: screenshotDir + "/text-wrap.png" });
     await slider.press("End");
+    await settleWrap();
     const wide = await wrapMetrics();
     assert.equal(new Set(narrow.map(card => card.width)).size, 1);
     assert.equal(new Set(narrow.map(card => card.text)).size, 1);
     assert.ok(narrow[0].width < wide[0].width);
-    assert.deepEqual(wide.map(card => card.wordBreak), ["normal", "keep-all", "keep-all"]);
+    assert.deepEqual(wide.map(card => card.wordBreak), ["normal", "keep-all", "keep-all", "keep-all"]);
     assert.equal(wide[2].wrapStyle, "balance");
     assert.ok(wide[1].lines.length < narrow[1].lines.length);
+    assert.equal(originalSample, "작은 화면에서도 패키지 매니저 이름을 읽기 쉽게 표시합니다.");
+    const checkComparison = (cards, text) => {
+      assert.equal(cards.length, 4);
+      assert.ok(cards.every(card => card.text === text && card.contained && !card.autoWrapped));
+      for (const key of ["contentWidth", "font", "lang"]) assert.equal(cards[2][key], cards[3][key], key);
+      assert.equal(cards[3].lang, "ko");
+    };
+    checkComparison(narrow, originalSample);
+    checkComparison(wide, originalSample);
+    assert.ok(narrow[3].breaks > 0, "Juliya must render measured line boundaries");
+    // Fonts differ by environment, so look for an observable comparison instead of prescribing a fixed percentage.
+    let different = false;
+    let same = false;
+    for (const viewportWidth of [390, 320]) {
+      await page.setViewportSize({ width: viewportWidth, height: 844 });
+      await slider.press("Home");
+      for (let percent = 45; percent <= 100; percent++) {
+        await settleWrap();
+        const cards = await wrapMetrics();
+        checkComparison(cards, originalSample);
+        const equal = JSON.stringify(cards[2].lines) === JSON.stringify(cards[3].lines);
+        if (equal) same = true;
+        else if (cards[3].breaks) different = true;
+        if (different && same) break;
+        if (percent < 100) await slider.press("ArrowRight");
+      }
+      if (different && same) break;
+    }
+    assert.ok(different && same, "CSS and Juliya must have both differing and agreeing widths");
+    await page.setViewportSize({ width: 320, height: 844 });
+    await slider.press("Home");
+    const longSample = "공백없이아주긴한국어기술용어ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    await wrapInput.fill(longSample);
+    await settleWrap();
+    checkComparison(await wrapMetrics(), longSample);
+    await wrapInput.fill(originalSample);
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await slider.press("End");
+    await settleWrap();
+    const desktopWrap = await wrapMetrics();
+    checkComparison(desktopWrap, originalSample);
+    assert.deepEqual(desktopWrap[2].lines, desktopWrap[3].lines);
+    await page.setViewportSize({ width: 390, height: 844 });
 
     const layout = await go("browser/layout-observation", "본문 폭과 크기 변경 알림");
     const sidebar = layout.getByRole("checkbox", { name: "사이드바 표시" });
