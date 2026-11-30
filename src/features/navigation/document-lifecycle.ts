@@ -1,4 +1,4 @@
-import { mountKowrap } from "@oddmash/juliya/dom";
+import { mountJuliya } from "@oddmash/juliya/dom";
 import { mountProseWrapping } from "src/features/navigation/prose-wrap";
 import { searchNavigation } from "src/features/search/search-location";
 import { highlightDocumentMatch } from "src/features/search/document-highlight";
@@ -6,7 +6,7 @@ import { mountNavigationMotion } from "src/features/navigation/navigation-motion
 import { mountReferenceTooltips } from "src/features/references/reference-tooltip";
 
 const chapterTitle = ".chapter-label > h4";
-const selectors = `${chapterTitle}, .hero h1, .hero .tagline, h1#_top, .pagination-links .link-title, .sl-markdown-content :is(h2, h3, p[data-juliya-prose])`;
+const selectors = `${chapterTitle}, .hero h1, .hero .tagline, h1#_top, .pagination-links .link-title, .sl-markdown-content :is(h2, h3)`;
 const mountWrapping = () => {
   let disposed = false;
   const cleanups: (() => void)[] = [];
@@ -19,7 +19,7 @@ const mountWrapping = () => {
       if ((!isChapterTitle && element.closest(".chapter-index")) || element.closest(".not-content, .example-frame, .visual-story, .article-diagram, [data-search-highlight], [data-footnotes]") || element.querySelector("a, code, pre, button, input, select, textarea, svg, astro-island")) continue;
       if ([...element.children].some(child => !["MARK", "STRONG", "EM", "SPAN", "BR"].includes(child.tagName))) continue;
       try {
-        const controller = mountKowrap(element, { inline: true, locale: "ko" });
+        const controller = mountJuliya(element, { inline: true, protectInlineCode: true, locale: "ko" });
         element.dataset.juliyaWrapped = "true";
         cleanups.push(() => { controller.destroy(); delete element.dataset.juliyaWrapped; });
       } catch { delete element.dataset.juliyaWrapped; }

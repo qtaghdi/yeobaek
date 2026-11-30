@@ -41,7 +41,7 @@ const TextWrapPreviewContent = () => {
         </figure>
       ))}
       <figure className="text-wrap-preview__sample">
-        <figcaption><code>Juliya 0.4.4 (balanced)</code></figcaption>
+        <figcaption><code>Juliya 0.6.0 (balanced)</code></figcaption>
         <JuliyaText as="p" locale="ko" strategy="balanced" breakLongWords
           className="text-wrap-preview__text" data-wrap-mode="juliya"
           style={{ inlineSize: `${width}%`, whiteSpace: "normal", textWrap: "wrap" }}>

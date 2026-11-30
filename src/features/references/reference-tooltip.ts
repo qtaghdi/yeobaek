@@ -42,7 +42,7 @@ const createCitationPreview = (trigger: HTMLAnchorElement, summary: string, inde
   close.textContent = "닫기";
   actions.append(source, close);
   panel.append(title, description, actions);
-  trigger.after(panel);
+  document.body.append(panel);
   return { trigger, panel, source };
 };
 
@@ -126,7 +126,7 @@ export const mountReferenceTooltips = () => {
     panel.className = "yb-tooltip";
     panel.textContent = summary;
     panel.hidden = true;
-    trigger.after(panel);
+    document.body.append(panel);
     const tooltip = mountTooltip(trigger, panel);
     tooltips.push(tooltip);
     cleanup.push(() => { tooltip.destroy(); panel.remove(); });
@@ -153,7 +153,15 @@ export const mountReferenceTooltips = () => {
       event.preventDefault();
       if (!event.repeat) trigger.click();
     }, { signal });
-    preview.panel.querySelector("button")?.addEventListener("click", () => closePreview(true), { signal });
+    const close = preview.panel.querySelector("button");
+    close?.addEventListener("click", () => closePreview(true), { signal });
+    preview.panel.addEventListener("keydown", event => {
+      if (event.key !== "Tab") return;
+      if ((event.shiftKey && event.target === preview.source) || (!event.shiftKey && event.target === close)) {
+        event.preventDefault();
+        closePreview(true);
+      }
+    }, { signal });
 
     cleanup.push(() => {
       attributes.forEach((attribute, i) => {

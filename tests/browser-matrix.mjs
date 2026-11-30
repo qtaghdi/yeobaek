@@ -488,12 +488,89 @@ const checkQualityExamples = async (browser, engine) => {
   } finally { await context.close(); }
 };
 
+const checkMixedProse = async (browser, engine) => {
+  const url = origin + "accessibility/reference-tooltip/";
+  const fallback = await browser.newPage({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  try {
+    await fallback.goto(url);
+    await go(page, "accessibility/reference-tooltip/");
+    const selector = "article.sl-markdown-content";
+    const reference = page.locator(selector + " p").filter({ hasText: "정적 HTML 링크에도 연결할 수 있는 Tooltip을 제안했습니다." });
+    const originalReference = fallback.locator(selector + " p").filter({ hasText: "정적 HTML 링크에도 연결할 수 있는 Tooltip을 제안했습니다." });
+    assert.equal(await reference.textContent(), await originalReference.textContent(), engine + ": published reference prose unchanged");
+    assert.equal(await reference.locator(".yb-tooltip, .yb-reference-preview").count(), 0, engine + ": reference panels must not enter prose measurement");
+    const source = reference.locator("a[href$='/issues/152']");
+    await source.focus();
+    assert.ok(await focusIs(source));
+    await source.press("Escape");
+    const codeBefore = await page.locator(selector + " pre code").allTextContents();
+    await page.evaluate(() => {
+      const root = document.querySelector("article.sl-markdown-content");
+      const fixture = document.createElement("section");
+      fixture.id = "mixed-prose-regression";
+      fixture.innerHTML = '<p id="mixed-link">Oddmash UI의 공개 버전 0.12.0에서 <a href="https://github.com/Oddmash/oddmash-ui/issues/182">이 동작을 재현했습니다</a>. Select를 단독으로 열면 Esc로 목록을 닫을 수 있고, Dialog를 단독으로 열면 Esc로 창을 닫고 바깥 버튼으로 돌아옵니다. 두 컴포넌트가 함께 있을 때는 왜 한 번에 둘 다 닫혔을까요?</p><p id="mixed-code">컴포넌트에서 <code>onValueChange</code>를 호출할 때 <strong>선택 상태</strong>와 <em>현재 탐색 상태</em>를 구분해 보겠습니다.</p><blockquote><p id="mixed-quote">문서 안에서 인용한 내용을 자연스럽게 읽을 수 있는지 비교해 보겠습니다.</p></blockquote><ul><li id="mixed-list">선택된 항목을 저장하고 이전 값과 현재 값이 일치하는지 확인합니다.</li></ul><pre><code>const preserved = 1;\n  const next = 2;</code></pre>';
+      root.prepend(fixture);
+      window.qaMixedReference = fixture.querySelector("a");
+      window.qaMixedCode = fixture.querySelector("code");
+      window.qaMixedSource = Object.fromEntries([...fixture.querySelectorAll("p,li")].map(element => [element.id, element.textContent]));
+    });
+    for (const width of [1280, 390, 320, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.locator("#mixed-link[data-juliya-wrapped=true]").waitFor({ state: "attached" });
+      await page.locator("#mixed-list[data-juliya-wrapped=true]").waitFor({ state: "attached" });
+      await page.locator("#mixed-quote[data-juliya-wrapped=true]").waitFor({ state: "attached" });
+      await settle(page);
+      if (width === 390) assert.ok(await page.locator("#mixed-link br[data-kowrap-break]").count(), engine + ": long linked prose should produce measured line breaks");
+      const observed = await page.evaluate(() => {
+        const fixture = document.querySelector("#mixed-prose-regression");
+        const link = fixture.querySelector("a");
+        const code = fixture.querySelector("code");
+        return {
+          originalLink: link === window.qaMixedReference,
+          originalCode: code === window.qaMixedCode,
+          text: Object.fromEntries([...fixture.querySelectorAll("p,li")].map(element => [element.id, element.textContent])),
+          expected: window.qaMixedSource,
+          protectedBreaks: fixture.querySelectorAll("code br[data-kowrap-break], pre br[data-kowrap-break]").length,
+          codeBlock: fixture.querySelector("pre code").textContent,
+          overflow: [...fixture.querySelectorAll("p,li")].some(element => element.scrollWidth > element.clientWidth + 2),
+        };
+      });
+      assert.ok(observed.originalLink && observed.originalCode, engine + ": inline node identity");
+      assert.deepEqual(observed.text, observed.expected, engine + ": source text after resize");
+      assert.equal(observed.protectedBreaks, 0, engine + ": no generated breaks inside code");
+      assert.equal(observed.codeBlock, "const preserved = 1;\n  const next = 2;");
+      assert.equal(observed.overflow, false, engine + ": mixed prose width " + width);
+      await assertNoOverflow(page, engine + ": mixed article " + width);
+    }
+    await page.locator("#mixed-link a").focus();
+    assert.ok(await focusIs(page.locator("#mixed-link a")));
+    await page.locator("#mixed-link a").press("Tab");
+    assert.equal(await page.locator("#mixed-link a").getAttribute("href"), "https://github.com/Oddmash/oddmash-ui/issues/182");
+    await page.evaluate(() => {
+      const code = document.querySelector("#mixed-code code");
+      const selection = getSelection();
+      selection.selectAllChildren(code);
+    });
+    assert.equal(await page.evaluate(() => getSelection().toString()), "onValueChange");
+    await page.evaluate(() => getSelection().removeAllRanges());
+    await page.evaluate(() => document.querySelector("#mixed-prose-regression").remove());
+    assert.deepEqual(await page.locator(selector + " pre code").allTextContents(), codeBefore);
+    assert.equal(await fallback.locator(selector + " [data-juliya-wrapped]").count(), 0);
+    await page.locator(".sidebar-content a[href$='/accessibility/dialog-focus/']").click();
+    await page.waitForURL("**/accessibility/dialog-focus/");
+    assert.equal(await page.locator("#mixed-prose-regression").count(), 0);
+    console.log(engine + ": mixed Markdown source, inline code, link identity, lists, quotes, resize and JS fallback passed");
+  } finally { await page.close(); await fallback.close(); }
+};
+
 try {
   for (const engine of engines) {
     assert.ok(["chromium", "firefox", "webkit"].includes(engine), `Unknown browser ${engine}`);
     const browser = await playwright[engine].launch();
     try {
       await coreFlow(browser, engine);
+      await checkMixedProse(browser, engine);
       await auditReferenceFallback(browser, origin + "browser/storage/");
       if (engine !== "firefox") await auditReferenceTouch(browser, origin + "browser/storage/");
       await checkQualityExamples(browser, engine);
