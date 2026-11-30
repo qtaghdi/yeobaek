@@ -67,3 +67,28 @@ test("references without catalog titles use authored link text or URL", () => {
   remarkReferenceNotes()(emptyTree);
   assert.equal(emptyTree.children[1].children[0].children[0].children[0].value, url);
 });
+
+
+test("repeated citation numbers receive the generated note summary and keep their fallback anchor", () => {
+  const url = "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling";
+  const href = "#user-content-fn-source-1";
+  const citation = (id, target) => ({ type: "element", tagName: "a", properties: { id, href: target, dataFootnoteRef: "" }, children: [] });
+  const first = citation("user-content-fnref-source-1", href);
+  const again = citation("user-content-fnref-source-1-2", href);
+  const manual = citation("user-content-fnref-note", "#user-content-fn-note");
+  const sourceLink = { type: "element", tagName: "a", properties: { href: url }, children: [] };
+  const note = { type: "element", tagName: "li", properties: { id: href.slice(1) }, children: [
+    { type: "element", tagName: "p", children: [sourceLink] },
+  ] };
+  const section = { type: "element", tagName: "section", properties: { dataFootnotes: "" }, children: [
+    { type: "element", tagName: "ol", children: [note] },
+  ] };
+  rehypeReferenceNotes()({ type: "root", children: [first, again, manual, section] });
+  for (const link of [first, again]) {
+    assert.equal(link.properties.dataReferenceSummary, references[url].summary);
+    assert.equal(link.properties.title, references[url].summary);
+    assert.equal(link.properties.href, href);
+  }
+  assert.equal(manual.properties.dataReferenceSummary, undefined);
+  assert.equal(sourceLink.properties.href, url);
+});

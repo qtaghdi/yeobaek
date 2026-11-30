@@ -16,6 +16,7 @@ export const mountTooltip = (trigger: HTMLElement, panel: HTMLElement) => {
   let overPanel = false;
   let focused = document.activeElement === trigger;
   let dismissed = false;
+  let enabled = true;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const place = () => {
     if (panel.hidden) return;
@@ -30,7 +31,7 @@ export const mountTooltip = (trigger: HTMLElement, panel: HTMLElement) => {
   };
   const show = () => {
     clearTimeout(timer);
-    if (dismissed) return;
+    if (dismissed || !enabled) return;
     panel.hidden = false;
     place();
   };
@@ -55,7 +56,10 @@ export const mountTooltip = (trigger: HTMLElement, panel: HTMLElement) => {
   window.addEventListener("scroll", place, { signal, capture: true });
   if (focused) show();
 
-  return { destroy: () => {
+  return { setEnabled: (value: boolean) => {
+    enabled = value;
+    if (!value) hide();
+  }, destroy: () => {
     controller.abort();
     hide();
     const remaining = (trigger.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(value => value && value !== id);

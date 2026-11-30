@@ -93,11 +93,21 @@ const mergeAuthoredReferences = (tree) => {
 
 export const rehypeReferenceNotes = () => (tree) => {
   mergeAuthoredReferences(tree);
+  const citations = [];
+  const summariesByAnchor = new Map();
   const visit = (node, inNotes = false) => {
     const notes = inNotes || (node.tagName === "section" && node.properties?.dataFootnotes !== undefined);
     if (notes && node.tagName === "h2" && node.properties?.id === "footnote-label") {
       node.properties.className = ["reference-notes-heading"];
       node.children = [text("참고 자료")];
+    }
+    if (notes && node.tagName === "li" && typeof node.properties?.id === "string") {
+      const link = node.children?.find(child => child.tagName === "p")?.children.find(child => child.tagName === "a");
+      const summary = references[link?.properties?.href]?.summary;
+      if (summary) summariesByAnchor.set("#" + node.properties.id, summary);
+    }
+    if (!notes && node.tagName === "a" && node.properties?.dataFootnoteRef !== undefined) {
+      citations.push(node);
     }
     if (node.tagName === "a" && typeof node.properties?.href === "string" && references[node.properties.href]) {
       node.properties.dataReferenceSummary = references[node.properties.href].summary;
@@ -111,4 +121,10 @@ export const rehypeReferenceNotes = () => (tree) => {
     node.children?.forEach((child) => visit(child, notes));
   };
   visit(tree);
+  for (const citation of citations) {
+    const summary = summariesByAnchor.get(citation.properties.href);
+    if (!summary) continue;
+    citation.properties.dataReferenceSummary = summary;
+    citation.properties.title = summary;
+  }
 };

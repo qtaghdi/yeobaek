@@ -9,6 +9,7 @@ import { auditSearchRaces } from "./browser-search-races.mjs";
 import { runMotionNetworkAudit } from "./motion-network-audit.mjs";
 import { auditPriorityExampleReadiness } from "./priority-example-readiness.mjs";
 import { auditExampleReadiness } from "./example-readiness-audit.mjs";
+import { auditReferencePreview } from "./reference-preview-audit.mjs";
 
 const root = fileURLToPath(new URL("../dist/", import.meta.url));
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
@@ -396,28 +397,7 @@ try {
 
   await go("browser/storage");
   await page.locator("h1#_top[data-juliya-wrapped=true]").waitFor();
-  const ref = page.locator(".sl-markdown-content a[data-reference-summary]").first();
-  await ref.hover();
-  await page.getByRole("tooltip").waitFor();
-  await page.keyboard.press("Escape");
-  await page.getByRole("tooltip").waitFor({ state: "hidden" });
-  assert.ok(await ref.getAttribute("aria-describedby"));
-  const citation = page.locator("[data-footnote-ref]").first();
-  await citation.click();
-  assert.ok(page.url().includes("#user-content-fn-"));
-  const source = page.locator("section[data-footnotes] li:target");
-  const sourceLink = source.getByRole("link");
-  await sourceLink.waitFor();
-  const summary = source.locator(".reference-note-summary");
-  assert.equal((await summary.textContent()).trim(), await ref.getAttribute("data-reference-summary"));
-  assert.ok(await summary.evaluate(element => {
-    const title = element.previousElementSibling;
-    return title.getBoundingClientRect().bottom <= element.getBoundingClientRect().top
-      && parseFloat(getComputedStyle(element).fontSize) < parseFloat(getComputedStyle(title).fontSize);
-  }));
-  assert.equal(await source.locator("[data-footnote-backref]").count(), 0);
-  await page.goBack();
-  await page.waitForURL("**/browser/storage/");
+  await auditReferencePreview(page);
 
   const storageLink = page.locator(".sidebar-content a[href$='/browser/storage/']").first();
   const activeHeight = await storageLink.evaluate(el => el.getBoundingClientRect().height);
