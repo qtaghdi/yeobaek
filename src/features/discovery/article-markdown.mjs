@@ -10,7 +10,7 @@ const convertProse = (source, url) => source
   .replace(/<VisualStory\b[^>]*\/>/g, () => mediaLink(url, "시각 예제"))
   .replace(/<ArticleDiagram\b[\s\S]*?\/>/g, markup => {
     const caption = attribute(markup, "caption");
-    const columns = markup.match(/columns=\{(\[[\s\S]*?\])\s*\}/)?.[1];
+    const columns = markup.match(/columns=\{(\[[\s\S]*\])\s*\}/)?.[1];
     const items = columns ? JSON.parse(columns.replace(/,\s*\]/g, "]")) : [];
     return [caption, ...items.map(column => `- ${column.label}: ${column.entries.join("; ")}`), "", mediaLink(url, "도식")].filter(value => value !== undefined).join("\n");
   })

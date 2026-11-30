@@ -28,3 +28,11 @@ test("structured data and indexes use the same URL and dates", () => {
   assert.ok(createLlmsIndex([article]).includes(markdownUrl(id)));
   assert.ok(!("datePublished" in articleSchema(id, data, null)));
 });
+
+test("Markdown converts every column of a multi-column diagram", () => {
+  const body = '<ArticleDiagram\n  caption="설명"\n  columns={[\n    {"label": "첫 단계", "entries": ["입력"]},\n    {"label": "두 번째", "entries": ["결과"]},\n  ]}\n/>';
+  const markdown = createArticleMarkdown({ id, data, dates, body });
+  assert.ok(markdown.includes("설명"));
+  assert.ok(markdown.includes("- 첫 단계: 입력"));
+  assert.ok(markdown.includes("- 두 번째: 결과"));
+});
