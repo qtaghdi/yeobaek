@@ -1,0 +1,11 @@
+---
+import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+import "@astrojs/starlight/style/markdown.css";
+import { isPublicArticle } from "src/features/discovery/content-discovery.mjs";
+const { id, data } = Astro.locals.starlightRoute.entry;
+---
+{isPublicArticle(id) && !data.draft ? (
+  <article class="sl-markdown-content" aria-labelledby="_top"><slot /></article>
+) : (
+  <Default><slot /></Default>
+)}

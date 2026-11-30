@@ -145,3 +145,42 @@ console.log(`Verified ${sourceRoutes.length} document routes, search index and v
 
 const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 assert.ok(!manifest.dependencies["@oddmash/ui"], "여백 UI 런타임은 독립적으로 유지");
+
+const { articleUrl, markdownUrl } = await import("../src/features/discovery/content-discovery.mjs");
+const sitemap = await read("sitemap.xml");
+const llms = await read("llms.txt");
+assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]), [articleUrl(""), ...catalog.map(articleUrl)]);
+assert.deepEqual([...llms.matchAll(/\]\((https:\/\/qtaghdi\.github\.io\/yeobaek\/[^)]+\/index\.md)\)/g)].map(match => match[1]), catalog.map(markdownUrl));
+assert.doesNotMatch(notFound, /application\/ld\+json/);
+for (const id of catalog) {
+  const page = await read(join(id, "index.html"));
+  const markdown = await read(join(id, "index.md"));
+  const canonicals = [...page.matchAll(/<link\b[^>]*rel="canonical"[^>]*>/g)];
+  assert.equal(canonicals.length, 1, id);
+  assert.ok(canonicals[0][0].includes(`href="${articleUrl(id)}"`), id);
+  assert.match(page, /<article\b[^>]*class="sl-markdown-content"[^>]*aria-labelledby="_top"/, id);
+  assert.match(page, /<main\b/, id);
+  const alternate = [...page.matchAll(/<link\b[^>]*type="text\/markdown"[^>]*>/g)];
+  assert.equal(alternate.length, 1, id);
+  assert.ok(alternate[0][0].includes(markdownUrl(id)), id);
+  const json = page.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(json, id);
+  const schema = JSON.parse(json);
+  assert.equal(schema["@type"], "BlogPosting", id);
+  assert.equal(schema.url, articleUrl(id), id);
+  assert.equal(schema.author.name, "박상민", id);
+  assert.ok(markdown.startsWith(`# ${schema.headline}\n`), id);
+  assert.ok(markdown.includes(articleUrl(id)), id);
+  const dates = articleDates(id);
+  if (dates) {
+    assert.equal(schema.datePublished, dates.created, id);
+    assert.equal(schema.dateModified, dates.updated, id);
+    assert.ok(markdown.includes(`작성일: ${dates.created}`), id);
+    assert.ok(markdown.includes(`최종 수정일: ${dates.updated}`), id);
+    assert.ok(sitemap.includes(`<loc>${articleUrl(id)}</loc><lastmod>${dates.updated}</lastmod>`), id);
+  }
+}
+assert.match(await read("accessibility/focus-ring/index.md"), /button:focus-visible \{/);
+assert.match(await read("react/auth-lifecycle/index.md"), /anonymous · 세션 없음/);
+assert.match(await read("integrations/apple-music-presence/index.md"), /Discord 활동에서 Apple Music 곡의 재생 위치/);
+console.log(`Verified ${catalog.length} public Markdown documents, canonicals, structured data, sitemap and llms index.`);
