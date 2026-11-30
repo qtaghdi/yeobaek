@@ -95,6 +95,17 @@ export const auditReferencePreview = async (page) => {
   await page.keyboard.press("Escape");
   await assertClosed();
 
+  await citation.press("Enter");
+  await assertOpen();
+  await page.keyboard.press("Shift+Tab");
+  await assertClosed();
+
+  await citation.press("Space");
+  await assertOpen();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await assertClosed();
+
   await citation.press("Space");
   await assertOpen();
   await close.click();

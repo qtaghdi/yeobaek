@@ -20,7 +20,7 @@ const fits = (element: HTMLElement) => {
 };
 
 export const mountProseWrapping = () => {
-  const root = document.querySelector<HTMLElement>("article.sl-markdown-content");
+  const root = document.querySelector<HTMLElement>(".sl-markdown-content");
   if (!root) return () => {};
   const mounted = new Map<HTMLElement, JuliyaController>();
   const rejected = new Set<HTMLElement>();

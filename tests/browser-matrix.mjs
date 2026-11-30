@@ -499,6 +499,7 @@ const checkMixedProse = async (browser, engine) => {
     const reference = page.locator(selector + " p").filter({ hasText: "정적 HTML 링크에도 연결할 수 있는 Tooltip을 제안했습니다." });
     const originalReference = fallback.locator(selector + " p").filter({ hasText: "정적 HTML 링크에도 연결할 수 있는 Tooltip을 제안했습니다." });
     assert.equal(await reference.textContent(), await originalReference.textContent(), engine + ": published reference prose unchanged");
+    assert.equal(await reference.locator(".yb-tooltip, .yb-reference-preview").count(), 0, engine + ": reference panels must not enter prose measurement");
     const source = reference.locator("a[href$='/issues/152']");
     await source.focus();
     assert.ok(await focusIs(source));
@@ -520,6 +521,7 @@ const checkMixedProse = async (browser, engine) => {
       await page.locator("#mixed-list[data-juliya-wrapped=true]").waitFor({ state: "attached" });
       await page.locator("#mixed-quote[data-juliya-wrapped=true]").waitFor({ state: "attached" });
       await settle(page);
+      if (width === 390) assert.ok(await page.locator("#mixed-link br[data-kowrap-break]").count(), engine + ": long linked prose should produce measured line breaks");
       const observed = await page.evaluate(() => {
         const fixture = document.querySelector("#mixed-prose-regression");
         const link = fixture.querySelector("a");
