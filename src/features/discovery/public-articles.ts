@@ -8,6 +8,7 @@ export const getPublicArticles = async () => {
   return publicArticleIds.map(id => {
     const entry = byId.get(id);
     if (!entry) throw new Error(`공개 목차의 글을 찾을 수 없습니다: ${id}`);
-    return { ...entry, dates: articleDates(id) };
+    if (!entry.body) throw new Error(`공개 글의 Markdown 본문이 없습니다: ${id}`);
+    return { ...entry, body: entry.body, dates: articleDates(id) };
   });
 };
