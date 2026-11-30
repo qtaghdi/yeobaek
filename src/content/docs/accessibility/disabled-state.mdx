@@ -6,7 +6,9 @@ description: "disabled, aria-disabled와 inert가 담당하는 동작."
 import ExampleFrame from "src/components/examples/example-frame.astro";
 import { DisabledStateExample } from "src/components/examples/accessibility/disabled-state";
 
-저장 버튼을 회색으로 바꾸고 커서도 `not-allowed`로 바꿨습니다. 이제 못 누를 것처럼 보이는데, 막상 눌러보니 저장이 됩니다.
+저장 버튼을 비활성화해야 합니다. 회색으로 바꾸고 커서에 `not-allowed`를 주면 될까요?
+
+보기엔 분명 못 누를 것 같은데 눌러보면 저장이 됩니다.
 
 직접 버튼을 만들 때는 이 두 가지를 따로 확인해야 합니다. **사용자에게 비활성이라고 알려주는 것과 저장이 실제로 막혔는지를요.**
 
@@ -44,4 +46,4 @@ Slider를 커스텀 스타일로 꾸며도 키보드 조작과 비활성화 기�
 
 폼의 전송값을 확인하면 두 상태의 차이가 더 분명합니다. 같은 이름의 입력이라도 네이티브 disabled 입력은 일반적인 FormData 구성에서 빠질 수 있습니다. aria-disabled만 선언한 입력은 그 속성 자체가 제출을 막지 않습니다.
 
-입력값을 표시하면서 편집만 막으려는 상황이라면 해당 컨트롤이 지원하는 `readOnly`도 비교해 봐야 합니다. 저장 버튼에 회색을 입히기 전에 클릭, 키보드, 제출 중 무엇을 막아야 할지 정해 봅시다.
+편집만 막고 값을 유지해야 한다면 해당 컨트롤의 `readOnly`도 같이 봐야 합니다. 버튼 색을 회색으로 바꾸는 건 어렵지 않습니다. 근데 클릭을 막으려는 건지, 키보드 조작이나 폼 제출까지 막으려는 건지 설명할 수 있어야겠죠.

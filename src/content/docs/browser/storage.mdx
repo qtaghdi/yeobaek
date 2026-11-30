@@ -6,7 +6,9 @@ description: "브라우저 저장소의 생명주기와 선택 기준."
 import ExampleFrame from "src/components/examples/example-frame.astro";
 import { StorageLifetime } from "src/components/examples/browser/storage-lifetime";
 
-다크 모드로 바꿨는데 새로고침하자 다시 라이트 모드가 나옵니다. 이런 설정은 저장해두면 좋겠죠. 그런데 어제 잠깐 입력한 검색어까지 오늘 다시 나타난다면 어떨까요?
+다크 모드 기능을 만들었다고 해봅시다. 기껏 색을 바꿨는데 새로고침하니까 다시 라이트 모드로 돌아옵니다. 그럼 설정값을 저장하면 되겠네요.
+
+근데 어제 잠깐 입력했던 검색어까지 다음날 남아 있어야 할까요?
 
 저장부터 하고 보기 전에 그 값이 어느 탭에, 언제까지 남아야 하는지 정해보겠습니다.
 
@@ -63,4 +65,4 @@ const readDensity = () => {
 
 [Interaction Inspector #13](https://github.com/Oddmash/interaction-inspector/issues/13)의 이벤트 타임라인처럼 분석에 필요한 정보만 남기는 편이 좋습니다. 저장할 수 있다는 것과 저장해야 한다는 것은 다릅니다. 특히 민감한 값은 환경설정과 같은 방식으로 취급하지 않습니다.
 
-그래서 다크 모드처럼 다음날에도 유지하고 싶은 설정이라면 localStorage를, 한 탭에서 잠깐 이어갈 검색어라면 sessionStorage를 먼저 고려하겠습니다. 오늘의 입력이 내일까지 필요한지는 저장소를 고르기 전에 결정해야 할 문제입니다.
+저라면 다음날에도 보였으면 하는 다크 모드 설정은 localStorage부터, 지금 탭에서만 잠깐 사용할 검색어는 sessionStorage부터 고려할 것 같습니다. 저장 공간을 고르는 것보다 내가 이 값을 언제까지 쓰려고 하는지를 먼저 정하는 게 낫지 않을까요?

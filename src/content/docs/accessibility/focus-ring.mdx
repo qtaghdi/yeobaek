@@ -7,7 +7,9 @@ import VisualStory from "src/components/visuals/visual-story.astro";
 import ExampleFrame from "src/components/examples/example-frame.astro";
 import { FocusRingExample } from "src/components/examples/accessibility/focus-ring";
 
-버튼을 눌렀는데 테두리가 마음에 안 듭니다. `outline: none`을 넣으면 바로 사라지죠. 여기서 마우스를 내려놓고 Tab을 몇 번 눌러보세요. 지금 어떤 버튼에 있는지 알 수 있나요?
+버튼을 눌렀을 때 생기는 테두리가 마음에 안 든 적 있으신가요? `outline: none` 한 줄이면 없어집니다. 근데 그 테두리가 뭘 의미하는지 아시나요?
+
+마우스를 내려놓고 Tab을 몇 번 눌러보세요. 지금 어디에 있는지 아실 수 있나요?
 
 ## 마우스를 내려놓고 확인해봅시다
 
@@ -52,7 +54,7 @@ button:focus-visible {
 
 공통 버튼의 기본 링을 지웠다면 저는 같은 자리에 토큰으로 링을 다시 그려두는 편이 낫다고 생각합니다. 버튼 배경을 바꿨을 때도 키보드로 탐색하는 사람이 현재 위치를 알아볼 수 있어야 하니까요.
 
-처음 `outline: none`을 넣고 싶었던 건 보기 싫은 디자인 때문이지 포커스 위치까지 숨기기 위해서가 아니었습니다. 기본 모양 대신 디자인에 어울리는 표시를 만드는 것부터 시작하면 됩니다.
+제가 없애고 싶었던 건 보기 싫었던 테두리지 사용자가 현재 어디 있는지 알아야 한다는 사실이 아니었습니다. `outline: none`을 넣는 건 한 줄이면 됩니다. 그다음에 키보드로도 위치를 알 수 있는 표시를 만들어주는 것까지 고민해보셨으면 좋겠습니다.
 
 [관련 이슈 · oddmash-ui #42](https://github.com/Oddmash/oddmash-ui/issues/42)
 

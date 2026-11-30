@@ -7,7 +7,7 @@ import VisualStory from "src/components/visuals/visual-story.astro";
 import ExampleFrame from "src/components/examples/example-frame.astro";
 import ThemeTokenPreview from "src/components/examples/design-system/theme-token-preview.astro";
 
-버튼 배경을 바꿔달라는 요청이 왔습니다. 다섯 곳에 만들어둔 버튼이니 다섯 파일을 열면 되죠. 근데 다음 프로젝트에 버튼이 열 개 생겨도 그렇게 해야 할까요? 버튼마다 색을 정했던 것부터 다시 보게 됩니다.
+버튼 색을 바꿔달라는 요청이 들어왔다고 해봅시다. 버튼이 다섯 개니까 파일 다섯 개를 열어 바꾸면 되겠네요. 근데 다른 프로젝트에 똑같은 버튼이 열 개 있다면요?
 
 ## 색상 이름보다 색상의 역할
 
@@ -52,4 +52,4 @@ import ThemeTokenPreview from "src/components/examples/design-system/theme-token
 
 [Oddmash UI #116](https://github.com/Oddmash/oddmash-ui/issues/116)에서도 같은 역할을 하는 값들이 여러 위치에 흩어져 있는 문제가 논의됐습니다. 공통 컴포넌트의 간격을 변경할 때마다 각 사용처를 따로 수정해야 한다면 토큰을 공유하는 의미가 없어집니다. 어떤 값이 우연히 같은 숫자인지, 실제로 같은 디자인 결정인지 구분해보면 토큰의 범위를 정하기 쉽습니다.
 
-버튼 색을 바꾸는 일도 결국 몇 개의 값을 수정하느냐가 아니라 같은 역할을 하는 값이 어디에서 정해지는지에 관한 문제였습니다. 토큰에 그 역할이 드러나면 다른 프로젝트에서도 디자인 결정을 다시 만들 필요가 줄어듭니다.
+버튼 색 하나 바꾸려고 파일 다섯 개를 열었던 이유는 색의 역할이 코드에 드러나 있지 않았기 때문입니다. 토큰으로 같은 역할을 묶어두면 다른 프로젝트에서도 했던 고민을 또 하지 않아도 됩니다. 제가 디자인 시스템에 토큰을 두는 이유도 여기에 있습니다.

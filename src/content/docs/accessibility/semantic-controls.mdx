@@ -7,11 +7,9 @@ import VisualStory from "src/components/visuals/visual-story.astro";
 import ExampleFrame from "src/components/examples/example-frame.astro";
 import { SemanticControlsExample } from "src/components/examples/accessibility/semantic-controls";
 
-클릭할 수 있는 영역이 필요해서 `div`에 `onClick`을 붙였습니다. 눌러보면 잘 동작합니다.
+클릭할 수 있는 영역을 만들어야 합니다. 그냥 `div` 하나에 `onClick`을 붙이면 되지 않을까요? 마우스로 눌러보면 일단 되긴 합니다.
 
-그럼 왜 굳이 `button`을 써야 할까요? 마우스로 한 번 누르는 것까지 보면 두 코드가 비슷해 보입니다. 이번에는 키보드로 같은 일을 해보겠습니다.
-
-마우스만 사용하면 둘의 차이를 느끼기 어렵습니다. 하지만 키보드로 화면을 탐색하기 시작하면 이야기가 달라집니다.
+그럼 왜 굳이 `button`을 써야 하냐고요? 마우스로만 확인하면 두 코드의 차이를 느끼기 어렵습니다. 이번엔 키보드로 눌러보겠습니다.
 
 ## 키보드로 눌러봅시다
 
@@ -56,4 +54,4 @@ import { SemanticControlsExample } from "src/components/examples/accessibility/s
 | 즐겨찾기 변경 | 버튼 | Enter 또는 Space로 상태 변경 |
 | 검색 제출 | 폼 안의 submit 버튼 | 폼 submit 이벤트 발생 |
 
-폼 안에서 제출과 무관한 버튼을 추가한다면 type을 button으로 지정합니다. 생략하면 폼 문맥에서 제출 버튼으로 동작할 수 있기 때문입니다. `div`를 버튼처럼 꾸미는 이유는 결국 클릭 가능한 영역이 필요해서입니다. 그 동작을 이미 표현할 수 있는 HTML 요소가 있다면 먼저 사용해보세요. 모양을 자유롭게 바꾸면서도 키보드 동작을 다시 만들 필요가 줄어듭니다.
+폼에서 제출과 관계없는 버튼이라면 `type="button"`을 붙여야 합니다. 생략하면 폼 문맥에서 제출 버튼으로 동작할 수 있거든요. 저는 굳이 브라우저가 이미 해주는 일까지 다시 개발할 필요는 없다고 생각합니다. `div`로 버튼을 만들기 전에, 내가 만들고 있는 게 정말 버튼인지부터 생각해보시면 좋을 것 같습니다.

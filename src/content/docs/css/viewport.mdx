@@ -8,7 +8,7 @@ import { ViewportUnitsExample } from "src/components/examples/css/viewport-units
 
 import VisualStory from "src/components/visuals/visual-story.astro";
 
-첫 화면을 화면 높이에 맞춰 `100vh`로 잡았습니다. 데스크톱에서는 멀쩡한데 모바일에서 열어보니 하단 버튼이 주소창 때문에 한 번에 보이지 않습니다.
+화면 전체를 쓰고 싶을 때 `100vh`를 주면 되겠다고 생각하기 쉽습니다. 데스크톱에서는 멀쩡하던 화면인데 모바일에서는 주소창 때문에 하단 버튼이 잘립니다.
 
 화면 높이 전체를 썼는데 왜 전부 안 보일까요? 브라우저가 주소창을 접을 때도 같은 높이를 쓰는지부터 보겠습니다.
 
@@ -51,4 +51,4 @@ import VisualStory from "src/components/visuals/visual-story.astro";
 
 [관련 이슈 · oddmash-website #30](https://github.com/Oddmash/oddmash-website/issues/30)
 
-하단 버튼이 주소창 아래로 밀리는 화면이라면 실제 주소창이 펼쳐진 상태에서 버튼을 볼 수 있도록 높이를 잡아보세요. 내용이 길어져 화면을 넘어가더라도 스크롤해서 버튼까지 갈 수 있어야 합니다.
+저라면 하단 버튼이 처음부터 보여야 한다는 조건으로 다시 높이를 고민할 것 같습니다. 주소창을 펼친 실제 화면에서도 버튼이 보여야 하고, 내용이 길어져 화면을 넘는다면 스크롤해서 접근할 수 있어야 하니까요.

@@ -7,7 +7,7 @@ import VisualStory from "src/components/visuals/visual-story.astro";
 import ExampleFrame from "src/components/examples/example-frame.astro";
 import { EventPropagationExample } from "src/components/examples/browser/event-propagation";
 
-카드를 누르면 상세 화면으로 들어가게 만들었습니다. 카드 한쪽에는 즐겨찾기 버튼도 달았고요.
+카드에 상세 화면으로 이동하는 기능을 만들고, 옆에 즐겨찾기 버튼을 달아봅시다. 여기까진 별생각 없이 `onClick`을 두 군데 붙일 수 있겠죠.
 
 별을 눌러봤습니다. 상세 화면이 열립니다.
 
@@ -43,4 +43,4 @@ import { EventPropagationExample } from "src/components/examples/browser/event-p
 
 ## 이벤트를 어디에서 책임질까?
 
-Interaction Inspector의 요소 선택 모드에서도 페이지와 확장 UI의 이벤트를 구분해야 했습니다. [#26](https://github.com/Oddmash/interaction-inspector/issues/26)처럼 Escape를 처리하더라도 선택 중이 아닌 페이지의 정상 조작까지 바꾸지 않아야 합니다. 카드로 돌아오면 즐겨찾기 버튼은 상세 화면을 여는 기능과 독립적인 동작입니다. 링크와 버튼을 분리할 수 있다면 그렇게 구성하고, 전파 제어가 필요한 경우에만 어디까지 이벤트를 전달할지 정하면 됩니다.
+Interaction Inspector의 요소 선택 모드에서도 페이지와 확장 UI의 이벤트를 구분해야 했습니다. [#26](https://github.com/Oddmash/interaction-inspector/issues/26)처럼 Escape를 처리하더라도 선택 중이 아닌 페이지의 정상 조작까지 바꾸지 않아야 합니다. 처음의 카드로 돌아가보죠. 즐겨찾기는 상세 화면으로 이동하는 기능이 아닙니다. 굳이 서로 다른 두 동작을 하나의 클릭 영역에 넣고 이벤트를 막는 코드를 작성할 이유가 있을까요? 링크와 버튼을 분리할 수 있다면 그렇게 하고, 전파를 제어해야 하는 경우에만 어디까지 전달할지 정하면 됩니다.

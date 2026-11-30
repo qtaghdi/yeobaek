@@ -6,7 +6,7 @@ description: "타입 선언과 실제 API 응답 검증의 차이."
 import ExampleFrame from "src/components/examples/example-frame.astro";
 import { RuntimeUserExample } from "src/components/examples/language/runtime-user";
 
-API 응답에 `User` 타입을 붙였습니다. 에디터에서도 자동완성이 잘 뜨고 TypeScript 검사도 통과했습니다.
+API 응답에 `User` 타입을 붙이면 이제 사용자 데이터를 안전하게 쓸 수 있을까요? 에디터에서는 자동완성이 잘 되고 타입 검사에도 문제가 없습니다.
 
 근데 화면을 열어보니 `name`이 `undefined`입니다. 방금 확인한 타입은 대체 뭘 검사한 걸까요?
 
@@ -46,4 +46,4 @@ const parseUser = (value: unknown): User | null => {
 
 ## 컴파일이 통과했다고 끝은 아니다
 
-Boundra의 소비자 환경을 다룬 [#43](https://github.com/Oddmash/boundra/issues/43)처럼 타입 해석이 맞아도 실제 모듈 로딩이 실패할 수 있습니다. 타입 검사와 런타임 입력 검사는 각자 다른 문제를 해결합니다. 응답에 `User`라고 적기보다 API를 읽는 경계에서 이름이 실제 문자열인지 확인하는 게 먼저입니다. 그 경계만 통과하면 내부 컴포넌트는 같은 검사를 반복하지 않고 정해진 타입을 사용할 수 있습니다.
+Boundra의 소비자 환경을 다룬 [#43](https://github.com/Oddmash/boundra/issues/43)처럼 타입 해석이 맞아도 실제 모듈 로딩이 실패할 수 있습니다. 타입 검사와 런타임 입력 검사는 각자 다른 문제를 해결합니다. 결국 API 응답에 `User`라고 적은 것만으로는 부족했던 겁니다. 실제 이름이 문자열인지부터 확인해야 합니다. 그 경계만 통과하면 내부 컴포넌트는 같은 검사를 반복하지 않고 정해진 타입을 사용할 수 있습니다.
