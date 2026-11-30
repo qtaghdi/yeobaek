@@ -11,6 +11,18 @@ import { TabOrderExample } from "src/components/examples/accessibility/tab-order
 
 눈으로 읽는 순서와 브라우저가 Tab으로 이동하는 순서가 달라지면 이런 일이 생깁니다. 화면 배치만 봐서는 알아차리기 어렵죠.
 
+## Tab으로 순서를 비교해봅시다
+
+일반 순서와 두 번째 버튼을 건너뛰는 순서를 먼저 비교해 보겠습니다. 직접 Tab을 눌러도 같은 차이를 확인할 수 있습니다.
+
+<VisualStory story="tab-order" />
+
+<ExampleFrame label="Tab 이동 순서 비교">
+  <TabOrderExample client:load />
+</ExampleFrame>
+
+`tabindex="-1"`도 포커스 자체를 없애는 속성은 아닙니다. 순차 탐색에서 제외할 뿐, 필요한 시점에 코드로 포커스를 줄 수 있습니다. 모달이 열린 뒤 제목으로 포커스를 이동시키고 싶지만 평소에는 제목이 Tab 순서에 포함될 필요가 없는 상황에서 이 차이가 유용합니다.
+
 ## 숫자를 붙이면 해결될까요?
 
 | 값 | 동작 |
@@ -23,18 +35,6 @@ import { TabOrderExample } from "src/components/examples/accessibility/tab-order
 그렇다면 양수 값을 주면 원하는 순서를 직접 정할 수 있겠네요. 문제는 화면 전체에 그런 숫자가 퍼지기 시작하면 새로운 입력 필드를 추가할 때마다 순서를 다시 맞춰야 한다는 것입니다.
 
 예를 들어 A, B, C가 DOM에 순서대로 있고 CSS의 `order`만 바꿔 C를 가장 앞에 배치한 경우를 생각해봅시다. Tab 순서는 자동으로 C부터 시작하지 않습니다. 이런 경우에는 양수 `tabindex`로 순서를 억지로 맞추기보다 **처음부터 읽는 순서대로 DOM을 구성하는 편이 단순합니다.**
-
-## Tab으로 순서를 비교해봅시다
-
-아래 자동 재생 예제로 일반 순서와 두 번째 버튼을 건너뛰는 순서를 먼저 비교해보세요. 그 아래에서는 직접 Tab으로 조작해볼 수도 있습니다. 양수는 문서 전체의 탐색 순서에 영향을 줄 수 있으므로 이 예제에서는 적용하지 않습니다.
-
-<VisualStory story="tab-order" />
-
-<ExampleFrame label="Tab 이동 순서 비교">
-  <TabOrderExample client:load />
-</ExampleFrame>
-
-`tabindex="-1"`도 포커스 자체를 없애는 속성은 아닙니다. 순차 탐색에서 제외할 뿐, 필요한 시점에 코드로 포커스를 줄 수 있습니다. 모달이 열린 뒤 제목으로 포커스를 이동시키고 싶지만 평소에는 제목이 Tab 순서에 포함될 필요가 없는 상황에서 이 차이가 유용합니다.
 
 ## CSS로 위치를 옮겼다고 순서까지 바뀌는 건 아니다
 
@@ -50,4 +50,4 @@ import { TabOrderExample } from "src/components/examples/accessibility/tab-order
 
 순차 탐색의 흐름을 검사할 때 먼저 Tab으로 마지막 컨트롤까지 이동한 뒤 Shift + Tab으로 되돌아가 봅니다. 개발자 도구에서 document.activeElement를 읽으면 화면에서 강조되어 보이는 요소와 실제 포커스가 같은지 확인할 수 있습니다.
 
-항목이 추가되거나 숨겨지는 경우에도 같은 순서가 유지되어야 합니다. 예를 들어 필드를 삭제하고 그 필드에 포커스가 있었다면 다음 탐색이 어디에서 시작되는지 확인할 필요가 있습니다.
+항목이 추가되거나 숨겨질 때도 같은 원칙을 적용합니다. 현재 포커스된 필드를 삭제했다면 다음 탐색 위치도 정해야 합니다. 폼 위쪽의 첫 입력으로 돌아가서 다시 탐색해 보세요. 눈으로 읽는 순서가 키보드 조작에서도 그대로 이어져야 합니다.
