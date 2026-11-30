@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { auditReferencePreview, auditReferenceFallback, auditReferenceTouch } from "./reference-preview-audit.mjs";
 
 const root = fileURLToPath(new URL("../dist/", import.meta.url));
 const playwright = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
@@ -55,28 +56,7 @@ const coreFlow = async (browser, engine) => {
   try {
     await go(page, "browser/storage/");
     await page.locator("h1#_top[data-juliya-wrapped=true]").waitFor();
-    const reference = page.locator(".sl-markdown-content a[data-reference-summary]").first();
-    await reference.hover();
-    const tooltip = page.getByRole("tooltip");
-    await tooltip.waitFor();
-    const tip = await tooltip.boundingBox();
-    assert.ok(tip && tip.x >= 0 && tip.y >= 0 && tip.x + tip.width <= 1281 && tip.y + tip.height <= 901, `${engine}: tooltip escaped viewport`);
-    await page.keyboard.press("Escape");
-    await tooltip.waitFor({ state: "hidden" });
-    await page.mouse.move(0, 0);
-    await reference.focus();
-    await tooltip.waitFor();
-    await page.keyboard.press("Escape");
-    await tooltip.waitFor({ state: "hidden" });
-
-    const citation = page.locator("[data-footnote-ref]").first();
-    await citation.click();
-    assert.match(page.url(), /#user-content-fn-/);
-    const source = page.locator("section[data-footnotes] li:target");
-    await source.getByRole("link").waitFor();
-    assert.equal(await source.locator("[data-footnote-backref]").count(), 0);
-    await page.goBack();
-    await page.waitForURL("**/browser/storage/");
+    await auditReferencePreview(page);
 
     const theme = page.locator("header.header .theme-trigger");
     await theme.click();
@@ -514,6 +494,8 @@ try {
     const browser = await playwright[engine].launch();
     try {
       await coreFlow(browser, engine);
+      await auditReferenceFallback(browser, origin + "browser/storage/");
+      if (engine !== "firefox") await auditReferenceTouch(browser, origin + "browser/storage/");
       await checkQualityExamples(browser, engine);
       await checkPagination(browser, engine);
       await checkDialogBeforeHydration(browser, engine);
