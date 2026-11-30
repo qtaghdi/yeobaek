@@ -1,3 +1,4 @@
+import { URL } from "node:url";
 import { documentSections } from "../navigation/document-sections.mjs";
 
 export const siteUrl = "https://qtaghdi.github.io/yeobaek/";
@@ -33,7 +34,7 @@ export const createSitemap = articles => [
   "",
 ].join("\n");
 
-const label = value => value.replace(/[\\\[\]]/g, "\\$&");
+const label = value => value.replaceAll("\\", "\\\\").replaceAll("[", "\\[").replaceAll("]", "\\]");
 export const createLlmsIndex = articles => {
   const byId = new Map(articles.map(article => [article.id, article]));
   return [
