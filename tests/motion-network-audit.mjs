@@ -65,6 +65,7 @@ const checkMotion = async (browser, origin) => {
     await page.clock.fastForward(13000);
     assert.equal(await story.getAttribute("data-frame"), offscreen);
     await toc.getByRole("link", { name: "직접 숫자를 바꿔봅시다" }).click();
+    await story.locator(".visual-story__stage").evaluate(stage => stage.scrollIntoView({ block: "center", behavior: "instant" }));
     await page.waitForFunction(() => document.querySelector(".visual-story")?.dataset.playing === "true");
     await page.clock.fastForward(6500);
     await page.waitForFunction(previous => document.querySelector(".visual-story")?.dataset.frame !== previous, offscreen);
@@ -103,6 +104,93 @@ const checkMotion = async (browser, origin) => {
     assert.notEqual(await group.getAttribute("open"), null);
   } finally {
     await page.close();
+  }
+};
+
+const checkCenteredPlayback = async (browser, origin) => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const page = await browser.newPage({ viewport, reducedMotion: "no-preference" });
+    try {
+      await page.clock.install();
+      await page.goto(base(origin) + "integrations/docx-dropdown-choice/");
+      await page.evaluate(() => document.fonts.ready);
+      const story = page.locator(storySelector);
+      const stage = story.locator(".visual-story__stage");
+      const playing = (value) => story.and(page.locator(`[data-playing="${value}"]`)).waitFor();
+      const offscreen = await stage.evaluate(element => {
+        const rect = element.getBoundingClientRect();
+        const maxScroll = document.documentElement.scrollHeight - innerHeight;
+        if (rect.top + scrollY > innerHeight) return { top: 0, edge: 0.8 };
+        if (rect.bottom + scrollY < maxScroll) return { top: maxScroll, edge: 0.2 };
+        throw new Error("The article must provide room to scroll the scene out of view");
+      });
+      const moveOffscreen = async () => {
+        await page.evaluate(top => scrollTo({ top, behavior: "instant" }), offscreen.top);
+        await page.waitForFunction(() => {
+          const rect = document.querySelector(".visual-story__stage").getBoundingClientRect();
+          return rect.top >= innerHeight || rect.bottom <= 0;
+        });
+        await playing(false);
+      };
+      const moveTo = async (fraction) => {
+        await stage.evaluate((element, position) => {
+          const rect = element.getBoundingClientRect();
+          scrollBy({ top: (rect.top + rect.bottom) / 2 - innerHeight * position, behavior: "instant" });
+        }, fraction);
+        await page.waitForFunction(position => {
+          const rect = document.querySelector(".visual-story__stage").getBoundingClientRect();
+          const center = (rect.top + rect.bottom) / 2 / innerHeight;
+          const visibleHeight = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0);
+          return Math.abs(center - position) < 0.04 && visibleHeight >= Math.min(rect.height, innerHeight) * 0.25;
+        }, fraction);
+      };
+
+      await moveOffscreen();
+      await moveTo(offscreen.edge);
+      await story.locator("xpath=ancestor::astro-island[@ssr]").waitFor({ state: "detached" });
+      await playing(false);
+      const initialFrame = await story.getAttribute("data-frame");
+      await page.clock.fastForward(6500);
+      assert.equal(await story.getAttribute("data-playing"), "false", `${viewport.width}: edge must not trigger autoplay`);
+      assert.equal(await story.getAttribute("data-frame"), initialFrame);
+
+      await moveTo(0.5);
+      await playing(true);
+      await page.clock.fastForward(6500);
+      await page.waitForFunction(previous => document.querySelector(".visual-story").dataset.frame !== previous, initialFrame);
+
+      await moveOffscreen();
+      const pausedFrame = await story.getAttribute("data-frame");
+      await page.clock.fastForward(13000);
+      assert.equal(await story.getAttribute("data-frame"), pausedFrame);
+      await moveTo(offscreen.edge);
+      await page.clock.fastForward(6500);
+      assert.equal(await story.getAttribute("data-playing"), "false", `${viewport.width}: reentry waits for center`);
+      assert.equal(await story.getAttribute("data-frame"), pausedFrame);
+
+      await moveTo(0.5);
+      await playing(true);
+      assert.equal(await story.getAttribute("data-frame"), pausedFrame);
+      await page.clock.fastForward(6500);
+      await page.waitForFunction(previous => document.querySelector(".visual-story").dataset.frame !== previous, pausedFrame);
+
+      await moveOffscreen();
+      await moveTo(0.2);
+      await playing(false);
+      const playButton = story.getByRole("button", { name: "자동 재생 시작" });
+      await playButton.click();
+      await playing(true);
+      assert.ok(await stage.evaluate(element => (element.getBoundingClientRect().top + element.getBoundingClientRect().bottom) / 2 / innerHeight < 0.35), "manual playback must work before center alignment");
+      await story.getByRole("button", { name: "자동 재생 일시 정지" }).click();
+      await playing(false);
+      const manualFrame = await story.getAttribute("data-frame");
+      await moveTo(0.5);
+      await page.clock.fastForward(6500);
+      assert.equal(await story.getAttribute("data-playing"), "false", "manual pause must survive center reentry");
+      assert.equal(await story.getAttribute("data-frame"), manualFrame);
+    } finally {
+      await page.close();
+    }
   }
 };
 
@@ -237,6 +325,7 @@ const checkDocumentLoading = async (browser, origin) => {
 
 export const runMotionNetworkAudit = async (browser, origin) => {
   await checkMotion(browser, origin);
+  await checkCenteredPlayback(browser, origin);
   await auditInteractionScenes(browser, origin, process.env.LAYOUT_SCREENSHOT_DIR);
   await auditLandingHandwriting(browser, origin);
   await auditPublishedNavigation(browser, origin);

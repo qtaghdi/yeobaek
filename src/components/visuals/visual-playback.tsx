@@ -1,9 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { frameDuration, inputPreviewDuration, nextFrame, shouldPlay } from "src/components/visuals/playback-policy";
+import { frameDuration, inputPreviewDuration, nextFrame, resolvePlaybackViewport, shouldPlay, type PlaybackViewport } from "src/components/visuals/playback-policy";
 import { ArticleScene } from "src/components/visuals/article-scene";
 import { InteractionScene } from "src/components/visuals/interaction-scene";
 import { StoryIllustration } from "src/components/visuals/story-illustration";
 import type { Story } from "src/components/visuals/stories";
+
+const readViewportBounds = (stage: HTMLElement) => {
+  const { top, bottom } = stage.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  return [top, bottom, viewport?.offsetTop ?? 0, viewport?.height ?? window.innerHeight] as const;
+};
 
 export const VisualPlayback = ({ story }: { story: Story }) => {
   const [{ index, previousIndex, started }, setPlayback] = useState({
@@ -11,7 +17,7 @@ export const VisualPlayback = ({ story }: { story: Story }) => {
   });
   const [manualPlayback, setManualPlayback] = useState<boolean | null>(null);
   const [motionAllowed, setMotionAllowed] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const [viewport, setViewport] = useState<PlaybackViewport>({ visible: false, centerReady: false });
   const [pageVisible, setPageVisible] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const remainingTime = useRef({ index, milliseconds: 0 });
@@ -23,12 +29,28 @@ export const VisualPlayback = ({ story }: { story: Story }) => {
   const shownFrame = story.frames[Math.max(0, shownStep)];
   const last = index === story.frames.length - 1;
   const wantsPlayback = manualPlayback ?? motionAllowed;
-  const playing = shouldPlay(wantsPlayback, visible, pageVisible);
+  const readyToPlay = wantsPlayback && viewport.centerReady;
+  const playing = shouldPlay(readyToPlay, viewport.visible, pageVisible);
   const duration = frameDuration(frame.note, last);
 
   useEffect(() => {
     const target = stageRef.current;
     if (!target) return;
+    let frameRequest: number | undefined;
+    let disposed = false;
+    const measure = () => {
+      frameRequest = undefined;
+      if (disposed) return;
+      const bounds = readViewportBounds(target);
+      setViewport(current => {
+        const next = resolvePlaybackViewport(...bounds, current.centerReady);
+        return current.visible === next.visible && current.centerReady === next.centerReady ? current : next;
+      });
+    };
+    const scheduleMeasure = () => {
+      if (disposed || frameRequest !== undefined) return;
+      frameRequest = requestAnimationFrame(measure);
+    };
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     const syncMotion = () => setMotionAllowed(!preference.matches);
     const onMotionChange = () => {
@@ -39,18 +61,31 @@ export const VisualPlayback = ({ story }: { story: Story }) => {
     };
     const syncPage = () => {
       setPageVisible(!document.hidden);
+      scheduleMeasure();
     };
     syncMotion();
     syncPage();
     preference.addEventListener("change", onMotionChange);
     document.addEventListener("visibilitychange", syncPage);
-    const observer = new IntersectionObserver(([entry]) => {
-      const inView = entry.isIntersecting && entry.intersectionRatio >= 0.25;
-      setVisible(inView);
-    }, { threshold: [0, 0.25] });
+    const observer = new IntersectionObserver(scheduleMeasure, { threshold: [0, 0.25] });
+    const resizeObserver = new ResizeObserver(scheduleMeasure);
+    const visualViewport = window.visualViewport;
     observer.observe(target);
+    resizeObserver.observe(target);
+    resizeObserver.observe(document.documentElement);
+    window.addEventListener("scroll", scheduleMeasure, { passive: true });
+    window.addEventListener("resize", scheduleMeasure);
+    visualViewport?.addEventListener("scroll", scheduleMeasure);
+    visualViewport?.addEventListener("resize", scheduleMeasure);
     return () => {
+      disposed = true;
+      if (frameRequest !== undefined) cancelAnimationFrame(frameRequest);
       observer.disconnect();
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", scheduleMeasure);
+      window.removeEventListener("resize", scheduleMeasure);
+      visualViewport?.removeEventListener("scroll", scheduleMeasure);
+      visualViewport?.removeEventListener("resize", scheduleMeasure);
       preference.removeEventListener("change", onMotionChange);
       document.removeEventListener("visibilitychange", syncPage);
     };
@@ -87,7 +122,11 @@ export const VisualPlayback = ({ story }: { story: Story }) => {
     }
   }, [playing]);
 
-  const togglePlay = () => setManualPlayback(!wantsPlayback);
+  const togglePlay = () => {
+    const requested = !readyToPlay;
+    setManualPlayback(requested);
+    if (requested && stageRef.current) setViewport(resolvePlaybackViewport(...readViewportBounds(stageRef.current), true));
+  };
   const hasKeys = story.frames.some((step) => step.key);
 
   return (
@@ -119,9 +158,9 @@ export const VisualPlayback = ({ story }: { story: Story }) => {
         </>}
         <span className="visual-story__sr-only" role="status" aria-live={wantsPlayback ? "off" : "polite"}>{shownFrame.label}: {shownFrame.note}</span>
         <span className="visual-story__sr-only">{story.frames.map((step) => `${step.label}: ${step.note}`).join(" ")}</span>
-        <button type="button" className="visual-story__play" onClick={togglePlay} aria-label={wantsPlayback ? "자동 재생 일시 정지" : "자동 재생 시작"}>
+        <button type="button" className="visual-story__play" onClick={togglePlay} aria-label={readyToPlay ? "자동 재생 일시 정지" : "자동 재생 시작"}>
           <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
-            {wantsPlayback ? <path d="M6 4h3v12H6zm5 0h3v12h-3z" /> : <path d="M7 4v12l10-6z" />}
+            {readyToPlay ? <path d="M6 4h3v12H6zm5 0h3v12h-3z" /> : <path d="M7 4v12l10-6z" />}
           </svg>
         </button>
       </div>
