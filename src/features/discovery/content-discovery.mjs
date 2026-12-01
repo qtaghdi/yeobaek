@@ -8,6 +8,7 @@ export const publicArticleIds = documentSections.flatMap(section => section.chap
 export const isPublicArticle = id => publicArticleIds.includes(id);
 export const articleUrl = id => new URL(id ? id + "/" : "", siteUrl).href;
 export const markdownUrl = id => new URL("index.md", articleUrl(id)).href;
+export const shareImageUrl = id => new URL(`og/${id || "home"}/index.png`, siteUrl).href;
 
 export const articleSchema = (id, data, dates) => ({
   "@context": "https://schema.org",
@@ -15,6 +16,7 @@ export const articleSchema = (id, data, dates) => ({
   headline: data.title,
   description: data.description,
   inLanguage: "ko",
+  image: shareImageUrl(id),
   url: articleUrl(id),
   mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl(id) },
   author,

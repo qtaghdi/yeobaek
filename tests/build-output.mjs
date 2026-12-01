@@ -184,3 +184,42 @@ assert.match(await read("accessibility/focus-ring/index.md"), /button:focus-visi
 assert.match(await read("react/auth-lifecycle/index.md"), /anonymous · 세션 없음/);
 assert.match(await read("integrations/apple-music-presence/index.md"), /Discord 활동에서 Apple Music 곡의 재생 위치/);
 console.log(`Verified ${catalog.length} public Markdown documents, canonicals, structured data, sitemap and llms index.`);
+
+
+const { shareImageUrl } = await import("../src/features/discovery/content-discovery.mjs");
+const { shareWidth, shareHeight } = await import("../src/features/discovery/share-card.mjs");
+const sharp = (await import("sharp")).default;
+const shareImages = new Set();
+for (const id of ["", ...catalog]) {
+  const page = await read(id ? join(id, "index.html") : "index.html");
+  const head = page.match(/<head>[\s\S]*?<\/head>/i)?.[0];
+  assert.ok(head, id);
+  const getMeta = key => {
+    const matching = [...head.matchAll(/<meta\b[^>]*>/g)].map(match => match[0]).filter(tag => tag.includes(`property="${key}"`) || tag.includes(`name="${key}"`));
+    assert.equal(matching.length, 1, `${id}: ${key} must occur exactly once`);
+    return matching[0].match(/content="([^"]*)"/)?.[1];
+  };
+  const imageUrl = shareImageUrl(id);
+  assert.equal(getMeta("og:image"), imageUrl, id);
+  assert.equal(getMeta("og:image:secure_url"), imageUrl, id);
+  assert.equal(getMeta("og:image:type"), "image/png", id);
+  assert.equal(getMeta("og:image:width"), String(shareWidth), id);
+  assert.equal(getMeta("og:image:height"), String(shareHeight), id);
+  assert.equal(getMeta("og:type"), id ? "article" : "website", id);
+  assert.equal(getMeta("og:url"), articleUrl(id), id);
+  assert.equal(getMeta("og:site_name"), "여백", id);
+  assert.equal(getMeta("twitter:image"), imageUrl, id);
+  assert.equal(getMeta("twitter:card"), "summary_large_image", id);
+  assert.ok(getMeta("og:title"), id);
+  assert.ok(getMeta("og:description"), id);
+  assert.ok(getMeta("og:image:alt"), id);
+  assert.ok(!shareImages.has(imageUrl), id);
+  shareImages.add(imageUrl);
+  const path = new URL(imageUrl).pathname.replace(/^\/yeobaek\//, "");
+  const png = await sharp(join(dist, path)).metadata();
+  assert.equal(png.format, "png", id);
+  assert.equal(png.width, shareWidth, id);
+  assert.equal(png.height, shareHeight, id);
+}
+assert.equal((await readdir(join(dist, "og"), { recursive: true })).filter(path => path.endsWith(".png")).length, catalog.length + 1);
+console.log(`Verified ${shareImages.size} unique public share images and social metadata.`);
