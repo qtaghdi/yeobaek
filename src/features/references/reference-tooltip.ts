@@ -8,7 +8,12 @@ export const mountReferenceTooltips = () => {
   window.addEventListener("hashchange", () => {
     const target = document.getElementById(location.hash.slice(1));
     if (target instanceof HTMLElement && target.matches("[data-footnotes] li[tabindex], a[data-reference-citation]")) {
-      target.focus({ preventScroll: true });
+      // History restoration can supersede fragment scrolling after a smooth jump.
+      requestAnimationFrame(() => {
+        if (signal.aborted || document.getElementById(location.hash.slice(1)) !== target) return;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "nearest", behavior: "instant" });
+      });
     }
   }, { signal });
 
