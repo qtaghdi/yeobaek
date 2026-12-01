@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { shareCard, shareMetadata, shareWidth, shareHeight } from "../src/features/discovery/share-card.mjs";
-import { renderShareCard } from "../src/features/discovery/render-share-card.mjs";
+import { renderShareCard, fitShareTitle } from "../src/features/discovery/render-share-card.mjs";
 
 test("share cards use canonical URLs and chapter-specific metadata", () => {
   const card = shareCard("browser/events", { title: "클릭 이벤트는 어디까지 전달될까?", description: "이벤트 전파" });
@@ -38,4 +38,17 @@ test("PNG renderer fits Korean and mixed-script titles and produces distinct car
     assert.ok(png.length > 5000);
   }
   assert.notDeepEqual(first, second);
+});
+
+
+test("share title keeps Korean eojeol intact and balances two lines", async () => {
+  const title = "클릭 이벤트는 어디까지 전달될까?";
+  const result = await fitShareTitle(title);
+  assert.ok(result.lines);
+  assert.deepEqual(result.lines.join(" "), title);
+  assert.ok(result.lines.some(line => line.includes("전달될까?")));
+  if (result.lines.length === 2) {
+    assert.ok(result.lines.every(line => line.length >= 5));
+  }
+  assert.deepEqual((await fitShareTitle("여백")).lines, ["여백"]);
 });
