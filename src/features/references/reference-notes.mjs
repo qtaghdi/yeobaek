@@ -106,6 +106,13 @@ const collectBackrefs = (node, result) => {
 export const rehypeReferenceNotes = () => (tree) => {
   mergeAuthoredReferences(tree);
   const notesByAnchor = new Map();
+  const bodyCitationIds = new Set();
+  const collectCitationIds = node => {
+    if (node.properties?.dataFootnotes !== undefined) return;
+    if (node.properties?.dataFootnoteRef !== undefined && node.properties.id) bodyCitationIds.add(node.properties.id);
+    node.children?.forEach(collectCitationIds);
+  };
+  collectCitationIds(tree);
 
   const prepareNotes = (node, inNotes = false) => {
     const notes = inNotes || (node.tagName === "section" && node.properties?.dataFootnotes !== undefined);
@@ -123,9 +130,10 @@ export const rehypeReferenceNotes = () => (tree) => {
         collectBackrefs(node, backrefs);
         const summary = summaryNode.children.filter(child => child.properties?.dataFootnoteBackref === undefined).map(linkText).join("").trim();
         notesByAnchor.set("#" + node.properties.id, { url, summary });
-        if (backrefs.length) {
-          const links = backrefs.map((backref, index) => {
-            const label = backrefs.length === 1 ? "본문으로 돌아가기" : "본문으로 돌아가기 " + (index + 1);
+        const validBackrefs = backrefs.filter(backref => bodyCitationIds.has(backref.properties.href.slice(1)));
+        if (validBackrefs.length) {
+          const links = validBackrefs.map((backref, index) => {
+            const label = validBackrefs.length === 1 ? "본문으로 돌아가기" : "본문으로 돌아가기 " + (index + 1);
             return element("a", {
               href: backref.properties.href,
               dataFootnoteBackref: "",

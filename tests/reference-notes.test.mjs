@@ -68,7 +68,7 @@ test("generated reference unifies link and number while preserving exact return 
   const summary = references[url].summary;
   const backref = refId => node("a", { href: "#" + refId, dataFootnoteBackref: "" }, [text("↩")]);
   const manual = backref("user-content-fnref-note");
-  const note = node("li", { id: href.slice(1) }, [node("p", {}, [sourceLink]), node("p", { className: ["reference-note-summary"] }, [text(summary), backref(id), backref(id + "-2"), manual])]);
+  const note = node("li", { id: href.slice(1) }, [node("p", {}, [sourceLink]), node("p", { className: ["reference-note-summary"] }, [text(summary), backref(id), backref(id + "-2"), backref(id + "-3"), manual])]);
   const section = node("section", { dataFootnotes: "" }, [heading, node("ol", {}, [note])]);
   const unrelated = node("a", { href: "../internal/" }, [text("내부 글")]);
   rehypeReferenceNotes()({ type: "root", children: [first, second, unrelated, section] });

@@ -35,10 +35,11 @@ const citationTarget = async (page, citation) => {
 const assertAtTarget = async (page, target, href) => {
   await page.waitForURL(url => url.hash === href);
   await target.waitFor();
-  assert.ok(await target.evaluate(element => {
-    const rect = element.getBoundingClientRect();
-    return rect.bottom > 0 && rect.top < innerHeight;
-  }));
+  const targetId = await target.getAttribute("id");
+  await page.waitForFunction(id => {
+    const rect = document.getElementById(id)?.getBoundingClientRect();
+    return rect && rect.bottom > 0 && rect.top < innerHeight;
+  }, targetId);
 };
 
 export const auditReferencePreview = async (page) => {
