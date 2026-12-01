@@ -33,12 +33,46 @@ const rasterText = async (value, { width, height, size, bold = false, color = "#
   throw new Error(`공유 이미지 텍스트 영역을 초과했습니다: ${value}`);
 };
 
+// Measure the actual font and prefer whole eojeol boundaries with balanced line lengths.
+const unwrappedTitle = (value, points) => sharp({
+  text: {
+    text: escapeMarkup(value),
+    font: `Noto Sans CJK KR Bold ${points}`,
+    dpi: 72,
+    rgba: true,
+  },
+}).png().toBuffer({ resolveWithObject: true });
+
+export const fitShareTitle = async (value, width = 750, height = 176) => {
+  const words = value.trim().split(/\s+/u);
+  for (let points = 56; points >= 28; points -= 2) {
+    const whole = await unwrappedTitle(value, points);
+    if (whole.info.width <= width && whole.info.height <= height) return { data: whole.data, lines: [value] };
+    const candidates = [];
+    for (let split = 1; split < words.length; split++) {
+      const lines = [words.slice(0, split).join(" "), words.slice(split).join(" ")];
+      const [left, right, combined] = await Promise.all([
+        unwrappedTitle(lines[0], points),
+        unwrappedTitle(lines[1], points),
+        unwrappedTitle(lines.join("\n"), points),
+      ]);
+      if (combined.info.width > width || combined.info.height > height) continue;
+      candidates.push({ data: combined.data, lines, imbalance: Math.abs(left.info.width - right.info.width) });
+    }
+    if (candidates.length) {
+      candidates.sort((a, b) => a.imbalance - b.imbalance);
+      return candidates[0];
+    }
+  }
+  return { data: await rasterText(value, { width, height, size: 28, bold: true }), lines: null };
+};
+
 export const renderShareCard = async (card, logo) => {
   const panel = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#fff"/><rect x="25" y="25" width="1150" height="580" rx="20" fill="none" stroke="#e4e4e7" stroke-width="2"/><path d="M80 138H1120M80 516H1120" stroke="#e4e4e7" stroke-width="2"/><rect x="860" y="159" width="260" height="334" rx="14" fill="#f7f7f8"/><g transform="translate(878 193) scale(.75)" fill="none" stroke="#52525b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${motifs[card.topic] ?? motifs.home}</g></svg>`;
   const [mark, category, title, description, footer] = await Promise.all([
     sharp(Buffer.from(logo)).resize({ width: 174 }).png().toBuffer(),
     rasterText(card.category, { width: 750, height: 45, size: 28, bold: true, color: "#52525b" }),
-    rasterText(card.title, { width: 750, height: 176, size: 56, bold: true }),
+    fitShareTitle(card.title).then(({ data }) => data),
     rasterText(card.description, { width: 750, height: 88, size: 29, color: "#52525b" }),
     rasterText(`박상민 · ${card.section}`, { width: 750, height: 45, size: 25, color: "#52525b" }),
   ]);
