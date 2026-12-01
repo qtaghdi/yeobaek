@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { auditReferencePreview, auditReferenceFallback, auditReferenceTouch } from "./reference-preview-audit.mjs";
+import { auditProseSelection } from "./prose-selection-audit.mjs";
 
 const root = fileURLToPath(new URL("../dist/", import.meta.url));
 const playwright = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
@@ -571,6 +572,7 @@ try {
     try {
       await coreFlow(browser, engine);
       await checkMixedProse(browser, engine);
+      await auditProseSelection(browser, origin, engine);
       await auditReferenceFallback(browser, origin + "browser/storage/");
       if (engine !== "firefox") await auditReferenceTouch(browser, origin + "browser/storage/");
       await checkQualityExamples(browser, engine);
