@@ -95,3 +95,19 @@ test("generated reference unifies link and number while preserving exact return 
   assert.equal(note.children[1].children[1], manual);
   assert.deepEqual(note.children[2].children.map(link => link.properties.href), ["#" + id, "#" + id + "-2"]);
 });
+
+
+test("percent-encoded sources are unified by their generated note instead of a catalog lookup", () => {
+  const url = "https://velog.io/@qtaghdi/Auth%EA%B0%80-%EC%89%BD%EB%8B%A4";
+  const href = "#user-content-fn-source-1";
+  const node = (tagName, properties, children = []) => ({ type: "element", tagName, properties, children });
+  const text = value => ({ type: "text", value });
+  const citation = node("a", { id: "user-content-fnref-source-1", href, dataFootnoteRef: "" }, [text("1")]);
+  const paragraph = node("p", {}, [node("a", { href: url }, [text("벨로그")]), node("sup", {}, [citation])]);
+  const summary = node("p", { className: ["reference-note-summary"] }, [text("설명"), node("a", { href: "#user-content-fnref-source-1", dataFootnoteBackref: "" }, [text("↩")])]);
+  const note = node("li", { id: href.slice(1) }, [node("p", {}, [node("a", { href: url })]), summary]);
+  rehypeReferenceNotes()({ type: "root", children: [paragraph, node("section", { dataFootnotes: "" }, [node("ol", {}, [note])])] });
+  assert.equal(paragraph.children.length, 1);
+  assert.equal(citation.properties.dataReferenceSummary, "설명");
+  assert.equal(note.children[2].children[0].properties.href, "#user-content-fnref-source-1");
+});

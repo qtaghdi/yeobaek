@@ -121,7 +121,7 @@ export const rehypeReferenceNotes = () => (tree) => {
         node.properties.tabIndex = -1;
         const backrefs = [];
         collectBackrefs(node, backrefs);
-        const summary = linkText(summaryNode).trim();
+        const summary = summaryNode.children.filter(child => child.properties?.dataFootnoteBackref === undefined).map(linkText).join("").trim();
         notesByAnchor.set("#" + node.properties.id, { url, summary });
         if (backrefs.length) {
           const links = backrefs.map((backref, index) => {
