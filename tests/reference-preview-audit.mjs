@@ -35,11 +35,17 @@ const citationTarget = async (page, citation) => {
 const assertAtTarget = async (page, target, href) => {
   await page.waitForURL(url => url.hash === href);
   await target.waitFor();
-  const targetId = await target.getAttribute("id");
-  await page.waitForFunction(id => {
-    const rect = document.getElementById(id)?.getBoundingClientRect();
-    return rect && rect.bottom > 0 && rect.top < innerHeight;
-  }, targetId);
+  const deadline = Date.now() + 5000;
+  let bounds;
+  do {
+    bounds = await target.evaluate(element => {
+      const { top, bottom } = element.getBoundingClientRect();
+      return { top, bottom, height: innerHeight, scroll: scrollY };
+    });
+    if (bounds.bottom > 0 && bounds.top < bounds.height) return;
+    await new Promise(resolve => setTimeout(resolve, 50));
+  } while (Date.now() < deadline);
+  assert.fail(`Reference ${href} did not enter the viewport: ${JSON.stringify(bounds)}`);
 };
 
 export const auditReferencePreview = async (page) => {
@@ -86,7 +92,7 @@ export const auditReferencePreview = async (page) => {
 };
 
 export const auditReferenceFallback = async (browser, url) => {
-  const page = await browser.newPage({ javaScriptEnabled: false });
+  const page = await browser.newPage({ javaScriptEnabled: false, reducedMotion: "reduce" });
   try {
     await page.goto(url);
     const citation = citationFor(page);
