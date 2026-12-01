@@ -501,7 +501,7 @@ const checkMixedProse = async (browser, engine) => {
     const originalReference = fallback.locator(selector + " p").filter({ hasText: "정적 HTML 링크에도 연결할 수 있는 Tooltip을 제안했습니다." });
     assert.equal(await reference.textContent(), await originalReference.textContent(), engine + ": published reference prose unchanged");
     assert.equal(await reference.locator(".yb-tooltip, .yb-reference-preview").count(), 0, engine + ": reference panels must not enter prose measurement");
-    const source = reference.locator("a[href$='/issues/152']");
+    const source = reference.locator("a[data-reference-citation]");
     await source.focus();
     assert.ok(await focusIs(source));
     await source.press("Escape");

@@ -3,7 +3,7 @@ import { mountJuliya, type JuliyaController } from "@oddmash/juliya/dom";
 const excluded = ".not-content, .example-frame, .visual-story, .article-diagram, [data-footnotes], [data-search-highlight], .chapter-index, .expressive-code, pre, table, [contenteditable], [data-juliya-ignore]";
 const proseSelector = "p, li, blockquote";
 const safeInline = "strong, em, b, i, s, del, a, code, span, sup, sub, br, mark";
-const protectedBreak = "code br[data-kowrap-break], [data-footnote-ref] br[data-kowrap-break]";
+const protectedBreak = "code br[data-kowrap-break], [data-footnote-ref]:not([data-reference-citation]) br[data-kowrap-break], .reference-citation__number br[data-kowrap-break]";
 const isProse = (element: HTMLElement) => {
   const text = element.textContent?.trim() ?? "";
   return text.length >= 12 && text.length <= 500 && /[가-힣]/.test(text) &&
