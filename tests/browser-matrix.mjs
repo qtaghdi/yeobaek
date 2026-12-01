@@ -57,7 +57,14 @@ const coreFlow = async (browser, engine) => {
   try {
     await go(page, "browser/storage/");
     await page.locator("h1#_top[data-juliya-wrapped=true]").waitFor();
-    await auditReferencePreview(page);
+    const referencePage = await context.newPage();
+    try {
+      await go(referencePage, "browser/storage/");
+      await referencePage.locator("h1#_top[data-juliya-wrapped=true]").waitFor();
+      await auditReferencePreview(referencePage);
+    } finally {
+      await referencePage.close();
+    }
 
     const theme = page.locator("header.header .theme-trigger");
     await theme.click();
