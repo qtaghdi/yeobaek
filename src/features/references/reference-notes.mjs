@@ -116,12 +116,13 @@ export const rehypeReferenceNotes = () => (tree) => {
     if (notes && node.tagName === "li" && typeof node.properties?.id === "string") {
       const link = node.children?.find(child => child.tagName === "p")?.children.find(child => child.tagName === "a");
       const url = link?.properties?.href;
-      const reference = references[url];
-      if (reference) {
-        notesByAnchor.set("#" + node.properties.id, { url, summary: reference.summary });
+      const summaryNode = node.children?.find(child => child.properties?.className?.includes("reference-note-summary"));
+      if (/^user-content-fn-source-\d+$/.test(node.properties.id) && url && summaryNode) {
         node.properties.tabIndex = -1;
         const backrefs = [];
         collectBackrefs(node, backrefs);
+        const summary = linkText(summaryNode).trim();
+        notesByAnchor.set("#" + node.properties.id, { url, summary });
         if (backrefs.length) {
           const links = backrefs.map((backref, index) => {
             const label = backrefs.length === 1 ? "본문으로 돌아가기" : "본문으로 돌아가기 " + (index + 1);
