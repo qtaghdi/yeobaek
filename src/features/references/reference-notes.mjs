@@ -139,7 +139,6 @@ export const rehypeReferenceNotes = () => (tree) => {
               dataFootnoteBackref: "",
               className: ["reference-note-backlink"],
               ariaLabel: label,
-              dataAstroReload: "",
             }, [text(label)]);
           });
           node.children.push(element("p", { className: ["reference-note-backlinks"] }, links));
@@ -155,7 +154,6 @@ export const rehypeReferenceNotes = () => (tree) => {
     if (!note) return;
     citation.properties.dataReferenceSummary = note.summary;
     citation.properties.title = note.summary;
-    citation.properties.dataAstroReload = "";
     return note;
   };
 

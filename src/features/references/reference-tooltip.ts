@@ -27,7 +27,7 @@ export const mountReferenceTooltips = () => {
     document.body.append(panel);
     const tooltip = mountTooltip(trigger, panel);
     trigger.addEventListener("click", () => {
-      // Leave hash navigation and browser history native.
+      // Let the document router preserve same-page and cross-page history.
       tooltip.setEnabled(false);
       tooltip.setEnabled(true);
     }, { signal });
