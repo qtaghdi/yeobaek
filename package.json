@@ -23,6 +23,7 @@
     "@types/react-dom": "^19.3.0",
     "typescript": "~5.9.3",
     "sass": "^1.108.1",
+    "sharp": "0.34.5",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.14.0",
     "typescript-eslint": "^8.72.1",

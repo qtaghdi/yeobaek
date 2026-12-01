@@ -1,14 +1,26 @@
 ---
 import Default from "@astrojs/starlight/components/Head.astro";
 import { ClientRouter } from "astro:transitions";
+import { shareCard, shareMetadata } from "src/features/discovery/share-card.mjs";
 import { articleDates } from "./article-dates.mjs";
 import { articleSchema, articleUrl, isPublicArticle, markdownUrl, serializeSchema } from "src/features/discovery/content-discovery.mjs";
 const { entry, head } = Astro.locals.starlightRoute;
 const { id, data } = entry;
 const isArticle = isPublicArticle(id) && !data.draft;
-const canonical = isArticle ? articleUrl(id) : Astro.url.pathname === "/yeobaek/" ? articleUrl("") : undefined;
+const isHome = !data.draft && (id === "" || id === "index" || /^\/yeobaek\/?$/.test(Astro.url.pathname));
+const canonical = isArticle ? articleUrl(id) : isHome ? articleUrl("") : undefined;
 const canonicalTag = head.find(({ tag, attrs }) => tag === "link" && attrs?.rel === "canonical");
 if (canonical && canonicalTag?.attrs) canonicalTag.attrs.href = canonical;
+if (canonical) {
+  const card = shareCard(isArticle ? id : "", data);
+  const metadata = shareMetadata(card);
+  const keys = new Set(metadata.map(([, key]) => key));
+  for (let index = head.length - 1; index >= 0; index--) {
+    const item = head[index];
+    if (item?.tag === "meta" && keys.has(String(item.attrs?.property ?? item.attrs?.name ?? ""))) head.splice(index, 1);
+  }
+  for (const [attribute, key, content] of metadata) head.push({ tag: "meta", attrs: { [attribute]: key, content } });
+}
 const schema = isArticle ? serializeSchema(articleSchema(id, data, articleDates(id))) : undefined;
 ---
 <Default><slot /></Default>
