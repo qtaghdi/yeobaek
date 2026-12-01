@@ -7,7 +7,8 @@ import { articleSchema, articleUrl, isPublicArticle, markdownUrl, serializeSchem
 const { entry, head } = Astro.locals.starlightRoute;
 const { id, data } = entry;
 const isArticle = isPublicArticle(id) && !data.draft;
-const canonical = isArticle ? articleUrl(id) : Astro.url.pathname === "/yeobaek/" ? articleUrl("") : undefined;
+const isHome = !data.draft && (id === "" || id === "index" || /^\/yeobaek\/?$/.test(Astro.url.pathname));
+const canonical = isArticle ? articleUrl(id) : isHome ? articleUrl("") : undefined;
 const canonicalTag = head.find(({ tag, attrs }) => tag === "link" && attrs?.rel === "canonical");
 if (canonical && canonicalTag?.attrs) canonicalTag.attrs.href = canonical;
 if (canonical) {
