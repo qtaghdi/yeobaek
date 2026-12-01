@@ -32,19 +32,16 @@ export const auditPublishedArticles = async (browser, origin, screenshots) => {
       } else if (sample === "table") {
         assert.equal(await contents.locator("table tbody tr").count(), slug.startsWith("backend/") ? 3 : 2);
       }
-      const reference = contents.locator('a[data-footnote-ref][role="button"]').first();
+      const reference = contents.locator("a[data-reference-citation]").first();
       await reference.scrollIntoViewIfNeeded();
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      const before = await page.evaluate(() => ({ url: location.href, y: scrollY }));
-      const previewId = await reference.getAttribute("aria-controls");
-      const preview = page.locator("#" + previewId);
+      const href = await reference.getAttribute("href");
+      const id = await reference.getAttribute("id");
       await reference.click();
-      await preview.getByRole("link").waitFor();
-      assert.equal(await preview.locator(".yb-reference-preview__summary").textContent(), await reference.getAttribute("data-reference-summary"));
-      assert.deepEqual(await page.evaluate(() => ({ url: location.href, y: scrollY })), before, slug);
-      await page.keyboard.press("Escape");
-      await preview.waitFor({ state: "hidden" });
-      assert.deepEqual(await page.evaluate(() => ({ url: location.href, y: scrollY })), before, slug);
+      await page.waitForURL(url => url.hash === href);
+      const note = contents.locator("section[data-footnotes] li:target");
+      assert.equal((await note.locator(".reference-note-summary").textContent()).trim(), await reference.getAttribute("data-reference-summary"));
+      await note.locator('a[data-footnote-backref][href="#' + id + '"]').click();
+      await page.waitForURL(url => url.hash === "#" + id);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2), slug);
       if (screenshots) {
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));

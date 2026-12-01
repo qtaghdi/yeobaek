@@ -91,11 +91,23 @@ const mergeAuthoredReferences = (tree) => {
   tree.children.splice(index, tree.children.indexOf(section) - index);
 };
 
+const isGeneratedBackref = node => node.properties?.dataFootnoteBackref !== undefined &&
+  /^#user-content-fnref-source-\d+(?:-\d+)?$/.test(node.properties.href);
+
+const collectBackrefs = (node, result) => {
+  if (!node.children) return;
+  node.children = node.children.filter(child => {
+    if (!isGeneratedBackref(child)) { collectBackrefs(child, result); return true; }
+    result.push(child);
+    return false;
+  });
+};
+
 export const rehypeReferenceNotes = () => (tree) => {
   mergeAuthoredReferences(tree);
-  const citations = [];
-  const summariesByAnchor = new Map();
-  const visit = (node, inNotes = false) => {
+  const notesByAnchor = new Map();
+
+  const prepareNotes = (node, inNotes = false) => {
     const notes = inNotes || (node.tagName === "section" && node.properties?.dataFootnotes !== undefined);
     if (notes && node.tagName === "h2" && node.properties?.id === "footnote-label") {
       node.properties.className = ["reference-notes-heading"];
@@ -103,28 +115,68 @@ export const rehypeReferenceNotes = () => (tree) => {
     }
     if (notes && node.tagName === "li" && typeof node.properties?.id === "string") {
       const link = node.children?.find(child => child.tagName === "p")?.children.find(child => child.tagName === "a");
-      const summary = references[link?.properties?.href]?.summary;
-      if (summary) summariesByAnchor.set("#" + node.properties.id, summary);
+      const url = link?.properties?.href;
+      const reference = references[url];
+      if (reference) {
+        notesByAnchor.set("#" + node.properties.id, { url, summary: reference.summary });
+        node.properties.tabIndex = -1;
+        const backrefs = [];
+        collectBackrefs(node, backrefs);
+        if (backrefs.length) {
+          const links = backrefs.map((backref, index) => {
+            const label = backrefs.length === 1 ? "본문으로 돌아가기" : "본문으로 돌아가기 " + (index + 1);
+            return element("a", {
+              href: backref.properties.href,
+              dataFootnoteBackref: "",
+              className: ["reference-note-backlink"],
+              ariaLabel: label,
+              dataAstroReload: "",
+            }, [text(label)]);
+          });
+          node.children.push(element("p", { className: ["reference-note-backlinks"] }, links));
+        }
+      }
     }
-    if (!notes && node.tagName === "a" && node.properties?.dataFootnoteRef !== undefined) {
-      citations.push(node);
-    }
-    if (node.tagName === "a" && typeof node.properties?.href === "string" && references[node.properties.href]) {
-      node.properties.dataReferenceSummary = references[node.properties.href].summary;
-    }
-    if (notes && node.children) {
-      node.children = node.children.filter(child => !(
-        child.properties?.dataFootnoteBackref !== undefined &&
-        /^#user-content-fnref-source-\d+(?:-\d+)?$/.test(child.properties.href)
-      ));
-    }
-    node.children?.forEach((child) => visit(child, notes));
+    node.children?.forEach(child => prepareNotes(child, notes));
   };
-  visit(tree);
-  for (const citation of citations) {
-    const summary = summariesByAnchor.get(citation.properties.href);
-    if (!summary) continue;
-    citation.properties.dataReferenceSummary = summary;
-    citation.properties.title = summary;
-  }
+  prepareNotes(tree);
+
+  const decorateCitation = citation => {
+    const note = notesByAnchor.get(citation.properties?.href);
+    if (!note) return;
+    citation.properties.dataReferenceSummary = note.summary;
+    citation.properties.title = note.summary;
+    citation.properties.dataAstroReload = "";
+    return note;
+  };
+
+  const combine = (node, inNotes = false) => {
+    if (!node.children) return;
+    const notes = inNotes || (node.tagName === "section" && node.properties?.dataFootnotes !== undefined);
+    if (notes) return;
+    const children = [];
+    for (let index = 0; index < node.children.length; index++) {
+      const source = node.children[index];
+      const next = node.children[index + 1];
+      const citation = next?.tagName === "sup" && next.children?.find(child =>
+        child.tagName === "a" && child.properties?.dataFootnoteRef !== undefined);
+      const note = citation && notesByAnchor.get(citation.properties.href);
+      if (source.tagName === "a" && note?.url === source.properties?.href) {
+        const label = linkText(source).trim();
+        const number = linkText(citation).trim();
+        decorateCitation(citation);
+        citation.properties.dataReferenceCitation = "";
+        citation.properties.ariaLabel = `${label} 참고 자료 ${number}`;
+        citation.children = [...source.children, element("sup", { className: ["reference-citation__number"], ariaHidden: "true" }, citation.children)];
+        children.push(citation);
+        index++;
+        continue;
+      }
+      if (source.tagName === "a" && source.properties?.dataFootnoteRef !== undefined) decorateCitation(source);
+      combine(source, notes);
+      children.push(source);
+    }
+    node.children = children;
+  };
+  combine(tree);
 };

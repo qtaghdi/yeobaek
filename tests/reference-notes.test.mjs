@@ -38,22 +38,6 @@ test("a citation receives a tooltip and repeated URLs share a footnote", () => {
   assert.equal(tree.children[1].children[1].children[0].value, references[url].summary);
 });
 
-test("generated references keep source links while omitting repeated back links", () => {
-  const url = "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling";
-  const heading = { type: "element", tagName: "h2", properties: { id: "footnote-label" }, children: [{ type: "text", value: "Footnotes" }] };
-  const link = { type: "element", tagName: "a", properties: { href: url }, children: [] };
-  const backref = (href) => ({ type: "element", tagName: "a", properties: { href, dataFootnoteBackref: "" }, children: [] });
-  const manualBackref = backref("#user-content-fnref-note");
-  const summary = { type: "element", tagName: "p", children: [link, backref("#user-content-fnref-source-1"), backref("#user-content-fnref-source-1-2")] };
-  const section = { type: "element", tagName: "section", properties: { dataFootnotes: "" }, children: [heading, summary, manualBackref] };
-  rehypeReferenceNotes()({ type: "root", children: [section] });
-  assert.equal(heading.children[0].value, "참고 자료");
-  assert.deepEqual(summary.children, [link]);
-  assert.equal(link.properties.href, url);
-  assert.equal(link.properties.dataReferenceSummary, references[url].summary);
-  assert.equal(section.children[2], manualBackref);
-});
-
 test("references without catalog titles use authored link text or URL", () => {
   const url = "https://support.apple.com/guide/safari/keyboard-shortcuts-and-gestures-cpsh003/mac";
   const title = "Safari 키보드 단축키";
@@ -69,26 +53,45 @@ test("references without catalog titles use authored link text or URL", () => {
 });
 
 
-test("repeated citation numbers receive the generated note summary and keep their fallback anchor", () => {
+test("generated reference unifies link and number while preserving exact return anchors", () => {
   const url = "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling";
   const href = "#user-content-fn-source-1";
-  const citation = (id, target) => ({ type: "element", tagName: "a", properties: { id, href: target, dataFootnoteRef: "" }, children: [] });
-  const first = citation("user-content-fnref-source-1", href);
-  const again = citation("user-content-fnref-source-1-2", href);
-  const manual = citation("user-content-fnref-note", "#user-content-fn-note");
-  const sourceLink = { type: "element", tagName: "a", properties: { href: url }, children: [] };
-  const note = { type: "element", tagName: "li", properties: { id: href.slice(1) }, children: [
-    { type: "element", tagName: "p", children: [sourceLink] },
-  ] };
-  const section = { type: "element", tagName: "section", properties: { dataFootnotes: "" }, children: [
-    { type: "element", tagName: "ol", children: [note] },
-  ] };
-  rehypeReferenceNotes()({ type: "root", children: [first, again, manual, section] });
-  for (const link of [first, again]) {
-    assert.equal(link.properties.dataReferenceSummary, references[url].summary);
-    assert.equal(link.properties.title, references[url].summary);
+  const node = (tagName, properties, children = []) => ({ type: "element", tagName, properties, children });
+  const text = value => ({ type: "text", value });
+  const id = "user-content-fnref-source-1";
+  const citation = refId => node("sup", {}, [node("a", { id: refId, href, dataFootnoteRef: "", ariaDescribedBy: ["footnote-label"] }, [text("1")])]);
+  const original = () => node("a", { href: url, title: "old" }, [node("strong", {}, [text("MDN")])]);
+  const first = node("p", {}, [original(), citation(id), text(" 본문")]);
+  const second = node("p", {}, [original(), citation(id + "-2")]);
+  const heading = node("h2", { id: "footnote-label" }, [text("Footnotes")]);
+  const sourceLink = node("a", { href: url }, [text("MDN")]);
+  const summary = references[url].summary;
+  const backref = refId => node("a", { href: "#" + refId, dataFootnoteBackref: "" }, [text("↩")]);
+  const manual = backref("user-content-fnref-note");
+  const note = node("li", { id: href.slice(1) }, [node("p", {}, [sourceLink]), node("p", { className: ["reference-note-summary"] }, [text(summary), backref(id), backref(id + "-2"), manual])]);
+  const section = node("section", { dataFootnotes: "" }, [heading, node("ol", {}, [note])]);
+  const unrelated = node("a", { href: "../internal/" }, [text("내부 글")]);
+  rehypeReferenceNotes()({ type: "root", children: [first, second, unrelated, section] });
+  assert.equal(first.children.length, 2);
+  assert.equal(second.children.length, 1);
+  for (const [index, paragraph] of [first, second].entries()) {
+    const link = paragraph.children[0];
+    assert.equal(link.tagName, "a");
     assert.equal(link.properties.href, href);
+    assert.equal(link.properties.id, index ? id + "-2" : id);
+    assert.equal(link.properties.dataReferenceSummary, summary);
+    assert.equal(link.properties.dataReferenceCitation, "");
+    assert.equal(link.properties.ariaLabel, "MDN 참고 자료 1");
+    assert.deepEqual(link.properties.ariaDescribedBy, ["footnote-label"]);
+    assert.equal(link.children[0].tagName, "strong");
+    assert.equal(link.children[1].tagName, "sup");
+    assert.equal(link.children[1].children[0].value, "1");
   }
-  assert.equal(manual.properties.dataReferenceSummary, undefined);
+  assert.equal(unrelated.properties.href, "../internal/");
+  assert.equal(heading.children[0].value, "참고 자료");
   assert.equal(sourceLink.properties.href, url);
+  assert.equal(sourceLink.properties.dataReferenceSummary, undefined);
+  assert.equal(note.properties.tabIndex, -1);
+  assert.equal(note.children[1].children[1], manual);
+  assert.deepEqual(note.children[2].children.map(link => link.properties.href), ["#" + id, "#" + id + "-2"]);
 });

@@ -10,127 +10,92 @@ const tooltipFor = async (page, trigger) => {
   return page.locator("#" + id);
 };
 
-const previewFor = async (page, citation) => {
-  const id = await citation.getAttribute("aria-controls");
-  assert.ok(id, "citation should control its preview");
-  return page.locator("#" + id);
-};
-
 const assertWithinViewport = async (page, panel) => {
   const bounds = await panel.boundingBox();
   const viewport = page.viewportSize();
   assert.ok(bounds && bounds.x >= 0 && bounds.y >= 0 &&
     bounds.x + bounds.width <= viewport.width + 1 && bounds.y + bounds.height <= viewport.height + 1,
-  "reference panel escaped the viewport");
+  "reference tooltip escaped the viewport");
+};
+
+const citationFor = page => page.locator(".sl-markdown-content a[data-reference-citation]").first();
+
+const citationTarget = async (page, citation) => {
+  const href = await citation.getAttribute("href");
+  const id = await citation.getAttribute("id");
+  assert.match(href, /^#user-content-fn-source-/);
+  assert.ok(id);
+  const note = page.locator('section[data-footnotes] li[id="' + href.slice(1) + '"]');
+  const back = note.locator('a[data-footnote-backref][href="#' + id + '"]');
+  assert.equal(await back.count(), 1);
+  assert.ok(await note.locator("p > a[href^='https://'], p > a[href^='http://']").count());
+  return { href, id, note, back };
+};
+
+const assertAtTarget = async (page, target, href) => {
+  await page.waitForURL(url => url.hash === href);
+  await target.waitFor();
+  assert.ok(await target.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < innerHeight;
+  }));
 };
 
 export const auditReferencePreview = async (page) => {
-  const ref = page.locator(".sl-markdown-content a[data-reference-summary]:not([data-footnote-ref]):not(section[data-footnotes] *)").first();
-  await ref.hover();
-  const refTip = await tooltipFor(page, ref);
-  await refTip.waitFor();
-  assert.equal(await refTip.textContent(), await ref.getAttribute("data-reference-summary"));
-  await assertWithinViewport(page, refTip);
-  await page.keyboard.press("Escape");
-  await refTip.waitFor({ state: "hidden" });
-  await page.mouse.move(0, 0);
-  await ref.focus();
-  await refTip.waitFor();
-  await page.keyboard.press("Escape");
-  await refTip.waitFor({ state: "hidden" });
-
-  const citation = page.locator('[data-footnote-ref][role="button"]').first();
-  const noteId = (await citation.getAttribute("href")).slice(1);
-  const note = page.locator('section[data-footnotes] li[id="' + noteId + '"]');
-  const source = note.locator("p > a");
+  const citation = citationFor(page);
+  const { href, id, note, back } = await citationTarget(page, citation);
   const summary = (await note.locator(".reference-note-summary").textContent()).trim();
   assert.equal(await citation.getAttribute("data-reference-summary"), summary);
-  assert.equal(await note.locator("[data-footnote-backref]").count(), 0);
+  assert.equal(await citation.getAttribute("role"), null);
+  assert.equal(await citation.locator("sup.reference-citation__number").count(), 1);
+  assert.equal(await citation.locator("a").count(), 0);
 
   await citation.hover();
-  const citationTip = await tooltipFor(page, citation);
-  await citationTip.waitFor();
-  assert.equal(await citationTip.textContent(), summary);
-  await assertWithinViewport(page, citationTip);
+  const tip = await tooltipFor(page, citation);
+  await tip.waitFor();
+  assert.equal(await tip.textContent(), summary);
+  await assertWithinViewport(page, tip);
+  assert.equal(await page.locator(".yb-tooltip:visible").count(), 1);
   await page.keyboard.press("Escape");
-  await citationTip.waitFor({ state: "hidden" });
+  await tip.waitFor({ state: "hidden" });
   await page.mouse.move(0, 0);
   await citation.focus();
-  await citationTip.waitFor();
+  await tip.waitFor();
   await page.keyboard.press("Escape");
-  await citationTip.waitFor({ state: "hidden" });
+  await tip.waitFor({ state: "hidden" });
   assert.ok(await focusIs(citation));
 
   await settle(page);
   const before = await position(page);
-  const preview = await previewFor(page, citation);
-  const previewSource = preview.getByRole("link");
-  const close = preview.getByRole("button", { name: "닫기" });
+  await citation.press("Enter");
+  await assertAtTarget(page, note, href);
+  await tip.waitFor({ state: "hidden" });
+  assert.equal(await note.getAttribute("tabindex"), "-1");
+  assert.ok((await position(page)).url !== before.url);
+  assert.equal(await page.locator(".yb-reference-preview").count(), 0);
 
-  const assertOpen = async () => {
-    await preview.waitFor();
-    assert.equal(await citation.getAttribute("aria-expanded"), "true");
-    assert.equal(await preview.getAttribute("role"), "dialog");
-    assert.equal(await preview.locator(".yb-reference-preview__title").textContent(), (await source.textContent()).trim());
-    assert.equal(await preview.locator(".yb-reference-preview__summary").textContent(), summary);
-    assert.equal(await previewSource.evaluate(element => element.href), await source.evaluate(element => element.href));
-    assert.ok(await focusIs(previewSource));
-    await assertWithinViewport(page, preview);
-    await citationTip.waitFor({ state: "hidden" });
-    assert.deepEqual(await position(page), before, "opening a citation must not move the document or URL");
-  };
-  const assertClosed = async (restoreFocus = true) => {
-    await preview.waitFor({ state: "hidden" });
-    assert.equal(await citation.getAttribute("aria-expanded"), "false");
-    if (restoreFocus) assert.ok(await focusIs(citation));
-    assert.deepEqual(await position(page), before, "closing a citation must not move the document or URL");
-  };
-
-  await citation.click();
-  await assertOpen();
-  await page.keyboard.press("Tab");
-  assert.ok(await focusIs(close));
-  await page.keyboard.press("Shift+Tab");
-  assert.ok(await focusIs(previewSource));
+  await back.click();
+  await assertAtTarget(page, citation, "#" + id);
   await page.keyboard.press("Escape");
-  await assertClosed();
-
-  await citation.press("Enter");
-  await assertOpen();
-  await page.keyboard.press("Shift+Tab");
-  await assertClosed();
-
-  await citation.press("Space");
-  await assertOpen();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await assertClosed();
-
-  await citation.press("Space");
-  await assertOpen();
-  await close.click();
-  await assertClosed();
-
-  await citation.press("Enter");
-  await assertOpen();
-  await page.mouse.click(1, 1);
-  await assertClosed(false);
+  await citation.locator("sup").click();
+  await assertAtTarget(page, note, href);
+  await page.goBack();
+  await assertAtTarget(page, citation, "#" + id);
+  await page.keyboard.press("Escape");
 };
 
 export const auditReferenceFallback = async (browser, url) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   try {
     await page.goto(url);
-    const citation = page.locator("[data-footnote-ref]").first();
-    const href = await citation.getAttribute("href");
-    assert.match(href, /^#user-content-fn-source-/);
+    const citation = citationFor(page);
+    const { href, id, note, back } = await citationTarget(page, citation);
     assert.equal(await citation.getAttribute("role"), null);
     assert.ok(await citation.getAttribute("title"));
     await citation.click();
-    await page.waitForURL(target => target.hash === href);
-    const note = page.locator("section[data-footnotes] li:target");
-    await note.waitFor();
-    assert.ok(await note.locator("p > a[href]").count());
+    await assertAtTarget(page, note, href);
+    await back.click();
+    await assertAtTarget(page, citation, "#" + id);
   } finally { await page.close(); }
 };
 
@@ -138,23 +103,12 @@ export const auditReferenceTouch = async (browser, url) => {
   const page = await browser.newPage({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, reducedMotion: "reduce", colorScheme: "dark" });
   try {
     await page.goto(url);
-    const citation = page.locator('[data-footnote-ref][role="button"]').first();
-    await citation.scrollIntoViewIfNeeded();
-    await settle(page);
-    const before = await position(page);
-    const preview = await previewFor(page, citation);
+    const citation = citationFor(page);
+    const { href, id, note, back } = await citationTarget(page, citation);
     await citation.tap();
-    await preview.waitFor();
-    await assertWithinViewport(page, preview);
-    assert.ok(await preview.getByRole("link").isVisible());
-    assert.deepEqual(await position(page), before);
-    await preview.getByRole("button", { name: "닫기" }).tap();
-    await preview.waitFor({ state: "hidden" });
-    assert.deepEqual(await position(page), before);
-    await citation.tap();
-    await preview.waitFor();
-    await page.touchscreen.tap(1, 1);
-    await preview.waitFor({ state: "hidden" });
-    assert.deepEqual(await position(page), before);
+    await assertAtTarget(page, note, href);
+    assert.equal(await page.locator(".yb-reference-preview").count(), 0);
+    await back.tap();
+    await assertAtTarget(page, citation, "#" + id);
   } finally { await page.close(); }
 };

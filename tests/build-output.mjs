@@ -79,7 +79,7 @@ for (const route of sourceRoutes) {
     assert.doesNotMatch(page, /참고 자료 요약|<h2[^>]*id="참고-자료"/, `${route}: 참고 자료 제목 중복`);
     const entries = [...notes.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(match => match[1]);
     const urls = entries.map(entry => {
-      const links = [...entry.matchAll(/<a\b[^>]*href="([^"]+)"/g)];
+      const links = [...entry.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].filter(match => !match[0].includes("data-footnote-backref"));
       assert.equal(links.length, 1, `${route}: 항목마다 링크 하나`);
       const title = entry.match(/<a\b[^>]*>([\s\S]*?)<\/a>/)?.[1].replace(/<[^>]*>/g, "").trim();
       assert.ok(title && !/^(undefined|null)$/i.test(title), `${route}: 참고 자료 제목 누락 (${links[0][1]})`);
@@ -87,6 +87,18 @@ for (const route of sourceRoutes) {
       return links[0][1];
     });
     assert.equal(new Set(urls).size, urls.length, `${route}: 참고 자료 URL 중복`);
+    const body = page.slice(page.indexOf('class="sl-markdown-content"'), page.indexOf(notes));
+    const citations = [...body.matchAll(/<a\b[^>]*data-reference-citation[^>]*>/g)].map(match => match[0]);
+    for (const citation of citations) {
+      const href = citation.match(/href="([^"]+)"/)?.[1];
+      const id = citation.match(/\bid="([^"]+)"/)?.[1];
+      assert.ok(href?.startsWith("#user-content-fn-source-") && id, route);
+      assert.ok(notes.includes(`id="${href.slice(1)}"`), route);
+      assert.ok(notes.includes(`href="#${id}"`), route);
+    }
+    for (const url of urls.filter(url => url.startsWith("https://"))) {
+      assert.ok(![...body.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].some(match => match[1] === url), `${route}: 중복 외부 링크 ${url}`);
+    }
   }
 }
 const textWrap = await read("css/text-wrap/index.html");
