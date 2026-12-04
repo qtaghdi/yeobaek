@@ -56,6 +56,18 @@ export const auditReferencePreview = async (page) => {
   assert.equal(await citation.getAttribute("role"), null);
   assert.equal(await citation.locator("sup.reference-citation__number").count(), 1);
   assert.equal(await citation.locator("a").count(), 0);
+  assert.ok(await citation.evaluate(anchor => {
+    const label = anchor.querySelector(".reference-citation__label");
+    const number = anchor.querySelector(".reference-citation__number");
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const lastLine = [...range.getClientRects()].filter(rect => rect.width > 0).at(-1);
+    const marker = number.getBoundingClientRect();
+    return getComputedStyle(anchor).textDecorationLine === "none" &&
+      getComputedStyle(label).textDecorationLine.includes("underline") &&
+      getComputedStyle(number).textDecorationLine === "none" &&
+      lastLine && marker.bottom > lastLine.top && marker.top < lastLine.bottom;
+  }), "참고 링크 밑줄과 끝의 각주 번호가 같은 줄에서 읽힌다");
 
   await citation.hover();
   const tip = await tooltipFor(page, citation);

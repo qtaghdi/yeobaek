@@ -173,8 +173,13 @@ export const rehypeReferenceNotes = () => (tree) => {
         const number = linkText(citation).trim();
         decorateCitation(citation);
         citation.properties.dataReferenceCitation = "";
+        if (references[note.url]?.kind === "portfolio") citation.properties.dataReferenceKind = "portfolio";
         citation.properties.ariaLabel = `${label} 참고 자료 ${number}`;
-        citation.children = [...source.children, element("sup", { className: ["reference-citation__number"], ariaHidden: "true" }, citation.children)];
+        citation.children = [
+          element("span", { className: ["reference-citation__label"] }, source.children),
+          text("\u2060"),
+          element("sup", { className: ["reference-citation__number"], ariaHidden: "true" }, citation.children),
+        ];
         children.push(citation);
         index++;
         continue;
