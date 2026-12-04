@@ -565,6 +565,52 @@ const checkMixedProse = async (browser, engine) => {
   } finally { await page.close(); await fallback.close(); }
 };
 
+const checkCalendarProse = async (browser, engine) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  try {
+    await go(page, "integrations/calendar-export-timezones/");
+    const paragraph = page.locator("article p[data-juliya-wrapped=true]").filter({ hasText: /^iCalendar 파일 하나에/ });
+    await paragraph.waitFor();
+    await page.setViewportSize({ width: 320, height: 900 });
+    await settle(page);
+    const hasSplitCounter = await paragraph.evaluate(element => {
+      const text = element.textContent;
+      const offset = text.indexOf("여러 개");
+      if (offset < 0) throw new Error("Calendar paragraph regression fixture is missing");
+      const characterTop = index => {
+        const nodes = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        while (nodes.nextNode()) {
+          const node = nodes.currentNode;
+          if (index >= node.length) {
+            index -= node.length;
+            continue;
+          }
+          const range = document.createRange();
+          range.setStart(node, index);
+          range.setEnd(node, index + 1);
+          return range.getBoundingClientRect().top;
+        }
+        throw new Error("Calendar paragraph character is missing");
+      };
+      const counter = characterTop(offset + 3);
+      return counter !== characterTop(offset + 1) && counter !== characterTop(offset + 5);
+    });
+    assert.equal(hasSplitCounter, false, engine + ": the counter must share a line with adjacent text");
+    await assertNoOverflow(page, engine + ": calendar paragraph at 320px");
+    await go(page, "integrations/docx-dropdown-choice/");
+    for (const width of [390, 1280, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await settle(page);
+    }
+    assert.deepEqual(errors, [], engine + ": prose resize must not trigger an observer delivery loop");
+    console.log(engine + ": calendar paragraph and prose resize passed");
+  } finally {
+    await page.close();
+  }
+};
+
 try {
   for (const engine of engines) {
     assert.ok(["chromium", "firefox", "webkit"].includes(engine), `Unknown browser ${engine}`);
@@ -572,6 +618,7 @@ try {
     try {
       await coreFlow(browser, engine);
       await checkMixedProse(browser, engine);
+      await checkCalendarProse(browser, engine);
       await auditProseSelection(browser, origin, engine);
       await auditReferenceFallback(browser, origin + "browser/storage/");
       if (engine !== "firefox") await auditReferenceTouch(browser, origin + "browser/storage/");

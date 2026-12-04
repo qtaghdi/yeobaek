@@ -1,77 +1,173 @@
+diff --git a/dist/dom/inline.d.ts b/dist/dom/inline.d.ts
+index 4e2f2e6..a432795 100644
+--- a/dist/dom/inline.d.ts
++++ b/dist/dom/inline.d.ts
+@@ -6,7 +6,7 @@ interface Run {
+     start: number;
+     end: number;
+ }
+-export declare const readInline: (element: HTMLElement) => {
++export declare const readInline: (element: HTMLElement | DocumentFragment) => {
+     text: string;
+     runs: Run[];
+ };
 diff --git a/dist/dom/inline.js b/dist/dom/inline.js
-index aa52fd5e1cbdf29cebcf05d05b01d9ede634188b..15fbf372301100304ed6dbcebc9e5facd10ca14e 100644
+index aa52fd5..8e5df09 100644
 --- a/dist/dom/inline.js
 +++ b/dist/dom/inline.js
-@@ -27,6 +27,68 @@ export const readInline = (element) => {
+@@ -27,14 +27,79 @@ export const readInline = (element) => {
      return { text, runs };
  };
  export const breakOffsets = (lines) => lines.slice(0, -1).filter((line) => !line.breakAfter).map((line) => line.end);
-+const sourceOffset = (element, node, offset) => {
++const sourceOffsetAt = (element, node, offset) => {
 +    const range = element.ownerDocument.createRange();
 +    range.selectNodeContents(element);
 +    range.setEnd(node, offset);
-+    return readInline(range.cloneContents()).text.length;
++    // Author breaks are part of the source. Generated breaks have no source position.
++    const fragment = range.cloneContents();
++    return readInline(fragment).text.length;
 +};
-+const pointAtOffset = (element, offset) => {
-+    let remaining = offset;
-+    const visit = (node) => {
-+        if (node.nodeType === 3) {
-+            if (remaining <= node.length)
-+                return [node, remaining];
-+            remaining -= node.length;
-+        }
-+        else if (node.nodeType === 1 && !node.hasAttribute(inlineBreakAttribute)) {
-+            if (node.tagName === "BR") {
-+                const parent = node.parentNode;
-+                const index = Array.prototype.indexOf.call(parent.childNodes, node);
-+                if (remaining === 0)
-+                    return [parent, index];
-+                remaining--;
-+                if (remaining === 0)
-+                    return [parent, index + 1];
-+            }
-+            else {
-+                for (const child of node.childNodes) {
-+                    const point = visit(child);
-+                    if (point)
-+                        return point;
-+                }
-+            }
-+        }
-+    };
-+    return visit(element) ?? [element, element.childNodes.length];
++const restorePoint = (element, point) => {
++    const { node, offset, sourceOffset } = point;
++    if (sourceOffset === undefined)
++        return [node, offset];
++    const length = node.nodeType === 3 ? node.length : node.childNodes.length;
++    if (element.contains(node) && offset <= length && sourceOffsetAt(element, node, offset) === sourceOffset) {
++        return [node, offset];
++    }
++    const { runs } = readInline(element);
++    const run = runs.find(({ start, end }) => start <= sourceOffset && sourceOffset <= end);
++    if (run)
++        return [run.node, sourceOffset - run.start];
++    // Offsets without a text run belong to an author break or an empty element.
++    const breaks = [...element.querySelectorAll("br")].filter(br => !br.hasAttribute(inlineBreakAttribute));
++    for (const br of breaks) {
++        const parent = br.parentNode;
++        const index = [...parent.childNodes].indexOf(br);
++        const before = sourceOffsetAt(element, parent, index);
++        if (sourceOffset === before || sourceOffset === before + 1)
++            return [parent, index + sourceOffset - before];
++    }
++    return [element, element.childNodes.length];
 +};
 +const preserveSelection = (element, change) => {
 +    const selection = element.ownerDocument.getSelection();
-+    if (!selection || selection.isCollapsed || !selection.anchorNode || !selection.focusNode ||
++    if (!selection || selection.rangeCount !== 1 || !selection.anchorNode || !selection.focusNode ||
 +        (!element.contains(selection.anchorNode) && !element.contains(selection.focusNode))) {
 +        change();
 +        return;
 +    }
-+    const text = readInline(element).text;
-+    const capture = (node, offset) => ({ node, offset, source: element.contains(node) ? sourceOffset(element, node, offset) : undefined });
++    const capture = (node, offset) => ({
++        node, offset, sourceOffset: element.contains(node) ? sourceOffsetAt(element, node, offset) : undefined,
++    });
 +    const anchor = capture(selection.anchorNode, selection.anchorOffset);
 +    const focus = capture(selection.focusNode, selection.focusOffset);
++    const source = readInline(element).text;
 +    change();
-+    if (readInline(element).text !== text)
++    if (readInline(element).text !== source)
 +        return;
-+    const resolve = ({ node, offset, source }) => {
-+        if (source === undefined)
-+            return [node, offset];
-+        const length = node.nodeType === 3 ? node.length : node.childNodes.length;
-+        if (element.contains(node) && offset <= length && sourceOffset(element, node, offset) === source)
-+            return [node, offset];
-+        return pointAtOffset(element, source);
-+    };
-+    const [anchorNode, anchorOffset] = resolve(anchor);
-+    const [focusNode, focusOffset] = resolve(focus);
-+    if (anchorNode.isConnected && focusNode.isConnected && (selection.anchorNode !== anchorNode || selection.anchorOffset !== anchorOffset || selection.focusNode !== focusNode || selection.focusOffset !== focusOffset))
++    const [anchorNode, anchorOffset] = restorePoint(element, anchor);
++    const [focusNode, focusOffset] = restorePoint(element, focus);
++    if (selection.anchorNode !== anchorNode || selection.anchorOffset !== anchorOffset ||
++        selection.focusNode !== focusNode || selection.focusOffset !== focusOffset) {
 +        selection.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
++    }
 +};
++const inlineSize = (value) => Number.parseFloat(value) || 0;
  const readStyledRuns = (element) => {
      const { text, runs } = readInline(element);
      const view = element.ownerDocument.defaultView;
-@@ -146,17 +208,16 @@ export const mountInline = (element, initial) => {
+     const styles = new Map();
+     const styled = [];
++    const computed = new Map();
++    const decoration = new Map();
++    const styleOf = (child) => {
++        const existing = computed.get(child);
++        if (existing)
++            return existing;
++        const style = view.getComputedStyle(child);
++        computed.set(child, style);
++        return style;
++    };
+     for (const run of runs) {
+         const parent = run.node.parentElement;
+-        const font = fontOf(view.getComputedStyle(parent));
++        const font = fontOf(styleOf(parent));
+         const language = languageOf(parent);
+         const key = JSON.stringify([font, language]);
+         styles.set(key, { font, language });
+@@ -43,8 +108,23 @@ const readStyledRuns = (element) => {
+             last.end = run.end;
+         else
+             styled.push({ start: run.start, end: run.end, key });
++        if (run.start === run.end)
++            continue;
++        for (let child = parent; child && child !== element; child = child.parentElement) {
++            const existing = decoration.get(child);
++            if (existing) {
++                existing.end = run.end;
++                continue;
++            }
++            const style = styleOf(child);
++            if (style.display !== "inline" && style.display !== "inline-block")
++                continue;
++            const before = inlineSize(style.marginInlineStart) + inlineSize(style.paddingInlineStart) + inlineSize(style.borderInlineStartWidth);
++            const after = inlineSize(style.marginInlineEnd) + inlineSize(style.paddingInlineEnd) + inlineSize(style.borderInlineEndWidth);
++            decoration.set(child, { start: run.start, end: run.end, before, after });
++        }
+     }
+-    return { text, styles, styled };
++    return { text, styles, styled, decoration: [...decoration.values()].filter(({ before, after }) => before || after) };
+ };
+ export const observeInline = (element, getOptions, onBreaks, readAuthorMarkup) => {
+     let previous;
+@@ -61,7 +141,7 @@ export const observeInline = (element, getOptions, onBreaks, readAuthorMarkup) =
+             return;
+         }
+         const { locale, strategy, breakLongWords, forcedBreaks, protectInlineCode } = options;
+-        const signatureOf = ({ text, styled }) => JSON.stringify([text, layout.width, locale, strategy, breakLongWords, forcedBreaks, protectInlineCode, styled]);
++        const signatureOf = ({ text, styled, decoration }) => JSON.stringify([text, layout.width, locale, strategy, breakLongWords, forcedBreaks, protectInlineCode, styled, decoration]);
+         const rendered = readStyledRuns(element);
+         const signature = signatureOf(rendered);
+         // Generated breaks can mask structural CSS changes during a viewport resize.
+@@ -73,7 +153,7 @@ export const observeInline = (element, getOptions, onBreaks, readAuthorMarkup) =
+         }
+         const author = readAuthorMarkup ? readAuthorMarkup(() => readStyledRuns(element)) : rendered;
+         const authorSignature = signatureOf(author);
+-        const { text, styles, styled } = author;
++        const { text, styles, styled, decoration } = author;
+         if (previous?.authorSignature === authorSignature && previous.measure === layout.measure) {
+             onBreaks(previous.offsets);
+             previous.signature = readAuthorMarkup ? signatureOf(readStyledRuns(element)) : signature;
+@@ -85,11 +165,22 @@ export const observeInline = (element, getOptions, onBreaks, readAuthorMarkup) =
+         for (const [key, { font, language }] of styles) {
+             measures.set(key, createLocalizedCanvasMeasure(font, element.ownerDocument, language));
+         }
+-        const measureRange = (start, end) => styled.reduce((width, run) => {
+-            const left = Math.max(start, run.start);
+-            const right = Math.min(end, run.end);
+-            return left < right ? width + measures.get(run.key)(text.slice(left, right)) : width;
+-        }, 0);
++        const measureRange = (start, end) => {
++            let width = 0;
++            for (const run of styled) {
++                const left = Math.max(start, run.start);
++                const right = Math.min(end, run.end);
++                if (left < right)
++                    width += measures.get(run.key)(text.slice(left, right));
++            }
++            for (const box of decoration) {
++                if (start <= box.start && box.start < end)
++                    width += box.before;
++                if (start < box.end && box.end <= end)
++                    width += box.after;
++            }
++            return Math.max(0, width);
++        };
+         const wrapOptions = { ...options, ...layout, measureRange };
+         const result = diagnostic ? wrapWithDiagnostics(text, wrapOptions) : undefined;
+         let offsets = breakOffsets(result?.lines ?? wrap(text, wrapOptions));
+@@ -146,17 +237,17 @@ export const mountInline = (element, initial) => {
      let previous = [];
      const generated = new Set();
      let mutations;
@@ -87,20 +183,20 @@ index aa52fd5e1cbdf29cebcf05d05b01d9ede634188b..15fbf372301100304ed6dbcebc9e5fac
 -        if (offsets.join(",") === previous.join(","))
 -            return;
 -        restore();
-+    const restore = () => preserveSelection(element, restoreBreaks);
++    const restore = () => { if (generated.size)
++        preserveSelection(element, restoreBreaks); };
 +    const renderBreaks = (offsets) => {
 +        restoreBreaks();
          const { runs } = readInline(element);
          for (const offset of [...offsets].reverse()) {
              const run = runs.find(({ start, end }) => start < offset && offset <= end);
-@@ -186,6 +247,11 @@ export const mountInline = (element, initial) => {
+@@ -186,6 +277,10 @@ export const mountInline = (element, initial) => {
          previous = offsets;
          mutations?.takeRecords();
      };
 +    const render = (offsets) => {
-+        if (offsets.join(",") === previous.join(","))
-+            return;
-+        preserveSelection(element, () => renderBreaks(offsets));
++        if (offsets.join(",") !== previous.join(","))
++            preserveSelection(element, () => renderBreaks(offsets));
 +    };
      const readAuthorMarkup = (read) => {
          if (!generated.size)

@@ -51,7 +51,13 @@ const firstAction = async (frame, module) => {
     await apply.press("Enter");
     assert.match(await frame.locator(".inline-example__loaded").innerText(), /2026-11-15[\s\S]*모바일 검증[\s\S]*배포 검증/);
   } else if (module === "runtime-user") {
-    await frame.getByRole("combobox", { name: "API 응답" }).press("ArrowDown");
+    const response = frame.getByRole("combobox", { name: "API 응답" });
+    await response.focus();
+    await frame.page().keyboard.press("Shift+Tab");
+    await frame.page().keyboard.press("Tab");
+    assert.ok(await response.evaluate(element => element === document.activeElement));
+    // Native popup key handling varies by platform in headless browsers.
+    await response.selectOption("valid");
     assert.match(await frame.locator("pre").textContent(), /"여백"/);
     assert.deepEqual(await frame.locator("output").allTextContents(), ["여백님, 안녕하세요.", "여백님, 안녕하세요."]);
   } else if (module === "resize-subscription") {

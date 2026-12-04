@@ -164,7 +164,7 @@ settings:
 
 patchedDependencies:
   '@astrojs/react@4.4.2': 9c59496b80fc828dfe439d7c313aedb4ab9c196cb08beedfd53dbe645263fbfa
-  '@oddmash/juliya@0.7.0': f54f831c65d764d262a6b61c0be9eac28b0877f6da1bc3fb8163dc7bc53eeb9c
+  '@oddmash/juliya@0.7.0': d2e1a911037a9c4d17ac68e83aaaab31c84aaaec46456cecd9d0fe7bf43d6988
 
 importers:
 
@@ -178,7 +178,7 @@ importers:
         version: 0.37.7(astro@5.18.2(@types/node@26.6.7)(lightningcss@1.33.0)(rollup@4.68.8)(sass@1.108.1)(typescript@5.9.3)(yaml@2.9.1))
       '@oddmash/juliya':
         specifier: 0.7.0
-        version: 0.7.0(patch_hash=f54f831c65d764d262a6b61c0be9eac28b0877f6da1bc3fb8163dc7bc53eeb9c)(react@19.3.1)
+        version: 0.7.0(patch_hash=d2e1a911037a9c4d17ac68e83aaaab31c84aaaec46456cecd9d0fe7bf43d6988)(react@19.3.1)
       astro:
         specifier: ^5.16.0
         version: 5.18.2(@types/node@26.6.7)(lightningcss@1.33.0)(rollup@4.68.8)(sass@1.108.1)(typescript@5.9.3)(yaml@2.9.1)
@@ -4067,7 +4067,7 @@ snapshots:
       '@emnapi/runtime': 1.11.3
       '@tybys/wasm-util': 0.10.4
 
-  '@oddmash/juliya@0.7.0(patch_hash=f54f831c65d764d262a6b61c0be9eac28b0877f6da1bc3fb8163dc7bc53eeb9c)(react@19.3.1)':
+  '@oddmash/juliya@0.7.0(patch_hash=d2e1a911037a9c4d17ac68e83aaaab31c84aaaec46456cecd9d0fe7bf43d6988)(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
 
