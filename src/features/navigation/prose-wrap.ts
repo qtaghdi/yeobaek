@@ -78,6 +78,11 @@ export const mountProseWrapping = () => {
     if (disposed || frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
+      const nextWidth = root.clientWidth;
+      if (nextWidth !== width) {
+        width = nextWidth;
+        rejected.clear();
+      }
       validate();
       apply();
     });
@@ -87,15 +92,7 @@ export const mountProseWrapping = () => {
       [...mounted.keys()].some(element => element.contains(record.target)))) schedule();
   });
   mutations.observe(root, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["data-search-highlight", "data-juliya-ignore"] });
-  const size = new ResizeObserver(() => {
-    const next = root.clientWidth;
-    if (next !== width) {
-      width = next;
-      rejected.clear();
-      apply();
-    }
-    schedule();
-  });
+  const size = new ResizeObserver(schedule);
   size.observe(root);
   const fontsLoaded = () => { rejected.clear(); schedule(); };
   document.fonts.addEventListener("loadingdone", fontsLoaded);
