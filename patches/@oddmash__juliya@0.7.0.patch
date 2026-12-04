@@ -1,31 +1,32 @@
-diff --git a/dist/dom/inline.d.ts b/dist/dom/inline.d.ts
-index 4e2f2e6..a432795 100644
---- a/dist/dom/inline.d.ts
-+++ b/dist/dom/inline.d.ts
-@@ -6,7 +6,7 @@ interface Run {
-     start: number;
-     end: number;
- }
--export declare const readInline: (element: HTMLElement) => {
-+export declare const readInline: (element: HTMLElement | DocumentFragment) => {
-     text: string;
-     runs: Run[];
- };
 diff --git a/dist/dom/inline.js b/dist/dom/inline.js
-index aa52fd5..8e5df09 100644
+index aa52fd5..28423c4 100644
 --- a/dist/dom/inline.js
 +++ b/dist/dom/inline.js
-@@ -27,14 +27,79 @@ export const readInline = (element) => {
+@@ -27,14 +27,93 @@ export const readInline = (element) => {
      return { text, runs };
  };
  export const breakOffsets = (lines) => lines.slice(0, -1).filter((line) => !line.breakAfter).map((line) => line.end);
++const sourceLength = (node) => {
++    if (node.nodeType === 3)
++        return node.length;
++    if (node.nodeType !== 1 || node.hasAttribute(inlineBreakAttribute))
++        return 0;
++    if (node.tagName === "BR")
++        return 1;
++    return Array.from(node.childNodes).reduce((length, child) => length + sourceLength(child), 0);
++};
 +const sourceOffsetAt = (element, node, offset) => {
-+    const range = element.ownerDocument.createRange();
-+    range.selectNodeContents(element);
-+    range.setEnd(node, offset);
-+    // Author breaks are part of the source. Generated breaks have no source position.
-+    const fragment = range.cloneContents();
-+    return readInline(fragment).text.length;
++    // Count the source before this point without cloning any author markup.
++    let length = node.nodeType === 3 ? offset : 0;
++    for (let index = 0; index < Math.min(offset, node.childNodes.length); index++) {
++        length += sourceLength(node.childNodes[index]);
++    }
++    for (let child = node; child !== element; child = child.parentNode) {
++        for (let sibling = child.previousSibling; sibling; sibling = sibling.previousSibling) {
++            length += sourceLength(sibling);
++        }
++    }
++    return length;
 +};
 +const restorePoint = (element, point) => {
 +    const { node, offset, sourceOffset } = point;
@@ -96,7 +97,7 @@ index aa52fd5..8e5df09 100644
          const language = languageOf(parent);
          const key = JSON.stringify([font, language]);
          styles.set(key, { font, language });
-@@ -43,8 +108,23 @@ const readStyledRuns = (element) => {
+@@ -43,8 +122,25 @@ const readStyledRuns = (element) => {
              last.end = run.end;
          else
              styled.push({ start: run.start, end: run.end, key });
@@ -113,7 +114,9 @@ index aa52fd5..8e5df09 100644
 +                continue;
 +            const before = inlineSize(style.marginInlineStart) + inlineSize(style.paddingInlineStart) + inlineSize(style.borderInlineStartWidth);
 +            const after = inlineSize(style.marginInlineEnd) + inlineSize(style.paddingInlineEnd) + inlineSize(style.borderInlineEndWidth);
-+            decoration.set(child, { start: run.start, end: run.end, before, after });
++            const clone = style.getPropertyValue("box-decoration-break") === "clone" ||
++                style.getPropertyValue("-webkit-box-decoration-break") === "clone";
++            decoration.set(child, { start: run.start, end: run.end, before, after, clone });
 +        }
      }
 -    return { text, styles, styled };
@@ -121,7 +124,7 @@ index aa52fd5..8e5df09 100644
  };
  export const observeInline = (element, getOptions, onBreaks, readAuthorMarkup) => {
      let previous;
-@@ -61,7 +141,7 @@ export const observeInline = (element, getOptions, onBreaks, readAuthorMarkup) =
+@@ -61,7 +157,7 @@ export const observeInline = (element, getOptions, onBreaks, readAuthorMarkup) =
              return;
          }
          const { locale, strategy, breakLongWords, forcedBreaks, protectInlineCode } = options;
@@ -130,7 +133,7 @@ index aa52fd5..8e5df09 100644
          const rendered = readStyledRuns(element);
          const signature = signatureOf(rendered);
          // Generated breaks can mask structural CSS changes during a viewport resize.
-@@ -73,7 +153,7 @@ export const observeInline = (element, getOptions, onBreaks, readAuthorMarkup) =
+@@ -73,7 +169,7 @@ export const observeInline = (element, getOptions, onBreaks, readAuthorMarkup) =
          }
          const author = readAuthorMarkup ? readAuthorMarkup(() => readStyledRuns(element)) : rendered;
          const authorSignature = signatureOf(author);
@@ -139,7 +142,7 @@ index aa52fd5..8e5df09 100644
          if (previous?.authorSignature === authorSignature && previous.measure === layout.measure) {
              onBreaks(previous.offsets);
              previous.signature = readAuthorMarkup ? signatureOf(readStyledRuns(element)) : signature;
-@@ -85,11 +165,22 @@ export const observeInline = (element, getOptions, onBreaks, readAuthorMarkup) =
+@@ -85,11 +181,24 @@ export const observeInline = (element, getOptions, onBreaks, readAuthorMarkup) =
          for (const [key, { font, language }] of styles) {
              measures.set(key, createLocalizedCanvasMeasure(font, element.ownerDocument, language));
          }
@@ -157,9 +160,11 @@ index aa52fd5..8e5df09 100644
 +                    width += measures.get(run.key)(text.slice(left, right));
 +            }
 +            for (const box of decoration) {
-+                if (start <= box.start && box.start < end)
++                if (box.end <= start || end <= box.start)
++                    continue;
++                if (box.clone || start <= box.start)
 +                    width += box.before;
-+                if (start < box.end && box.end <= end)
++                if (box.clone || box.end <= end)
 +                    width += box.after;
 +            }
 +            return Math.max(0, width);
@@ -167,7 +172,7 @@ index aa52fd5..8e5df09 100644
          const wrapOptions = { ...options, ...layout, measureRange };
          const result = diagnostic ? wrapWithDiagnostics(text, wrapOptions) : undefined;
          let offsets = breakOffsets(result?.lines ?? wrap(text, wrapOptions));
-@@ -146,17 +237,17 @@ export const mountInline = (element, initial) => {
+@@ -146,17 +255,17 @@ export const mountInline = (element, initial) => {
      let previous = [];
      const generated = new Set();
      let mutations;
@@ -190,7 +195,7 @@ index aa52fd5..8e5df09 100644
          const { runs } = readInline(element);
          for (const offset of [...offsets].reverse()) {
              const run = runs.find(({ start, end }) => start < offset && offset <= end);
-@@ -186,6 +277,10 @@ export const mountInline = (element, initial) => {
+@@ -186,6 +295,10 @@ export const mountInline = (element, initial) => {
          previous = offsets;
          mutations?.takeRecords();
      };
