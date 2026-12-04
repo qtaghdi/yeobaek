@@ -194,6 +194,23 @@ const topicGroups = [
     "backend/server-success-and-followup-failure",
     "backend/temporary-uploads-and-cancel",
     "react/double-click-and-idempotency"
+  ],
+  [
+    "ai/observations-and-single-pass",
+    "ai/late-observations-and-session-state",
+    "backend/restore-state-with-utc-timestamps"
+  ],
+  [
+    "ai/observations-and-single-pass",
+    "backend/error-grouping"
+  ],
+  [
+    "ai/late-observations-and-session-state",
+    "language/async-requests"
+  ],
+  [
+    "backend/restore-state-with-utc-timestamps",
+    "integrations/calendar-export-timezones"
   ]
 ];
 

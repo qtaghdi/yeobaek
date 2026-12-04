@@ -123,8 +123,12 @@
   - [두 명이 동시에 권한을 내리면 마지막 관리자는 누가 지킬까요?](https://qtaghdi.github.io/yeobaek/backend/server-last-owner-concurrent-removal/)
   - [화면에서 본 검색 결과와 내려받은 CSV가 왜 다를까요?](https://qtaghdi.github.io/yeobaek/backend/server-filtered-table-and-csv/)
   - [DB가 롤백될 수 있는데 외부 시스템에 먼저 알려도 될까요?](https://qtaghdi.github.io/yeobaek/backend/server-after-commit-external-sync/)
+  - [재시작 뒤 UTC 기록을 읽지 못하면 어떤 상태가 달라질까요?](https://qtaghdi.github.io/yeobaek/backend/restore-state-with-utc-timestamps/)
 
 ### AI
 
 - 개발을 돕는 에이전트
   - [CI가 통과했는데 리뷰 에이전트는 왜 기다리고 있을까?](https://qtaghdi.github.io/yeobaek/ai/review-ci-gating/)
+- 영상 인식과 이벤트 처리
+  - [카메라가 두 번 봤는데, 왜 한 번만 처리해야 할까요?](https://qtaghdi.github.io/yeobaek/ai/observations-and-single-pass/)
+  - [늦게 도착한 관측이 최신 상태를 덮어쓰면 어떻게 될까요?](https://qtaghdi.github.io/yeobaek/ai/late-observations-and-session-state/)
