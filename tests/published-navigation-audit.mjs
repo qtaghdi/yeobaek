@@ -12,6 +12,26 @@ export const auditPublishedNavigation = async (browser, origin, screenshotDir) =
     assert.deepEqual(articles, expected);
     assert.deepEqual(await index.locator(".chapter-section > h3").allTextContents(), ["프론트엔드", "디자인", "개발과 운영", "백엔드", "AI"]);
     assert.match(await page.locator(".chapter-heading").textContent(), new RegExp(`${expected.length}개 글`));
+    const sections = documentSections.flatMap(section => section.chapters);
+    const shortcuts = page.getByRole("navigation", { name: "분야 바로가기" });
+    assert.deepEqual(await shortcuts.getByRole("link").evaluateAll(links => links.map(link => link.hash)),
+      documentSections.map(section => `#section-${section.id}`));
+    const chapterLists = index.locator(".chapter");
+    for (const [index, chapter] of sections.entries()) {
+      const chapterList = chapterLists.nth(index);
+      assert.equal(await chapterList.getByRole("link").count(), Math.min(3, chapter.pages.length), chapter.title);
+      assert.equal(await chapterList.locator("details").count(), chapter.pages.length > 3 ? 1 : 0, chapter.title);
+    }
+
+    const firstChapter = chapterLists.first();
+    const summary = firstChapter.locator("summary");
+    await summary.press("Enter");
+    assert.equal(await firstChapter.getByRole("link").count(), sections[0].pages.length);
+    assert.equal(await summary.locator(".chapter-collapse").isVisible(), true);
+    await summary.press("Space");
+    assert.equal(await firstChapter.getByRole("link").count(), 3);
+    assert.equal(await summary.locator(".chapter-expand").isVisible(), true);
+
     for (const [width, columns] of [[320, 1], [736, 1], [737, 2], [1007, 2], [1008, 3], [1280, 3]]) {
       await page.setViewportSize({ width, height: 900 });
       const geometry = await page.evaluate((columns) => {
@@ -60,6 +80,17 @@ export const auditPublishedNavigation = async (browser, origin, screenshotDir) =
     });
     assert.ok(await index.evaluate(el => el.scrollWidth <= el.clientWidth + 2));
     if (screenshotDir) await page.screenshot({ path: screenshotDir + "/index-mobile.png" });
+    await shortcuts.getByRole("link", { name: "백엔드" }).press("Enter");
+    await page.waitForURL(url => url.hash === "#section-backend");
+    await page.waitForFunction(() => {
+      const header = document.querySelector("header.header").getBoundingClientRect();
+      const target = document.getElementById("section-backend").getBoundingClientRect();
+      return target.top >= header.bottom && target.bottom <= innerHeight;
+    });
+    const backendSection = index.locator(".chapter-section").filter({ has: page.locator("#section-backend") });
+    const backendSummary = backendSection.locator("summary");
+    await backendSummary.click();
+    assert.equal(await backendSection.getByRole("link").count(), documentSections.find(section => section.id === "backend").chapters[0].pages.length);
     const design = index.getByRole("link", { name: "디자인 토큰은 왜 필요할까?" });
     await design.click();
     await page.waitForURL("**/design-system/tokens/");
@@ -86,7 +117,18 @@ export const auditPublishedNavigation = async (browser, origin, screenshotDir) =
     await sidebar.getByRole("link", { name: "폴더 구조보다 중요한 모듈 경계" }).click();
     await page.waitForURL("**/architecture/module-boundaries/");
     await sidebar.locator('a[aria-current="page"][href$="/architecture/module-boundaries/"]').waitFor();
-    console.log("Published navigation, chapter links, mobile menu and nested sidebar persistence passed");
+    const noScript = await browser.newPage({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+    try {
+      await noScript.goto(base);
+      const chapter = noScript.locator(".chapter-index .chapter").first();
+      await chapter.locator("summary").click();
+      assert.equal(await chapter.getByRole("link").count(), sections[0].pages.length);
+      await noScript.getByRole("navigation", { name: "분야 바로가기" }).getByRole("link", { name: "AI" }).click();
+      await noScript.waitForURL(url => url.hash === "#section-ai");
+    } finally {
+      await noScript.close();
+    }
+    console.log("Published navigation, chapter shortcuts and disclosure, mobile menu and nested sidebar persistence passed");
   } finally {
     await page.close();
   }

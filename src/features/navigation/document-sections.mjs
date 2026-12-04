@@ -180,6 +180,7 @@ export const documentSections = [
           "backend/server-last-owner-concurrent-removal",
           "backend/server-filtered-table-and-csv",
           "backend/server-after-commit-external-sync",
+          "backend/restore-state-with-utc-timestamps",
         ],
       },
     ],
@@ -194,6 +195,15 @@ export const documentSections = [
         title: "개발을 돕는 에이전트",
         description: "검사 결과와 리뷰 시작 조건",
         pages: ["ai/review-ci-gating"],
+      },
+      {
+        number: "11",
+        title: "영상 인식과 이벤트 처리",
+        description: "반복 관측과 뒤늦게 들어온 이벤트",
+        pages: [
+          "ai/observations-and-single-pass",
+          "ai/late-observations-and-session-state",
+        ],
       },
     ],
   },

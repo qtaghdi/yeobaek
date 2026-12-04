@@ -764,4 +764,16 @@ export default {
     "title": "W3C 표 접근성",
     "summary": "표의 행과 열 머리글을 데이터 셀의 의미와 연결하는 접근성 안내입니다."
   },
+  "https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md#id": {
+    "title": "CloudEvents 이벤트 ID",
+    "summary": "source와 id를 조합해 같은 이벤트의 반복 전달을 구분하는 계약입니다."
+  },
+  "https://beam.apache.org/documentation/programming-guide/#watermarks-and-late-data": {
+    "title": "Apache Beam 이벤트 시각과 늦은 데이터",
+    "summary": "이벤트 시각과 처리 시각의 차이, 그리고 뒤늦게 도착하는 데이터를 설명합니다."
+  },
+  "https://docs.python.org/3/library/datetime.html#datetime.datetime.fromisoformat": {
+    "title": "Python datetime.fromisoformat",
+    "summary": "ISO 8601 문자열에서 날짜와 시각을 읽는 범위와 Python 3.11의 변경을 설명합니다."
+  },
 };
