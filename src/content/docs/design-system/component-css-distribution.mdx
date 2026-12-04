@@ -1,0 +1,14 @@
+---
+title: "Button 하나를 가져왔는데 왜 전체 CSS가 따라올까요?"
+description: "범용 스타일 진입점에서 컴포넌트별 CSS 배포로 옮기며 소비 앱에서 확인한 조건입니다."
+---
+
+라이브러리에서 Button 하나를 쓰는 페이지를 만들었습니다. 빌드된 CSS를 열어보니 달력과 메뉴의 스타일도 있습니다. 사용하지 않은 컴포넌트의 JavaScript는 빌드에서 빠졌는데 CSS는 남았습니다. 두 결과가 왜 다를까요? Bigtablet 디자인 시스템의 배포 구조에서 제가 다룬 문제입니다. [공개 변경 기록](https://github.com/Bigtablet/bigtablet-design-system/commit/3a9c75010f1f0aeae551e2127e7c4b5f1e7a355e)
+
+설명용 패키지의 진입점에 `import './all.css'`가 있으면 Button을 가져오는 앱도 그 진입점을 거칩니다. 파일 하나로 어느 컴포넌트든 스타일을 준비할 수 있다는 장점은 있지만, 실제로 어떤 컴포넌트를 쓰는가는 CSS 로드 범위를 결정하지 못합니다.
+
+컴포넌트별 모듈이 자기 CSS를 가져오고 루트는 재수출만 하게 바꿔봅시다. 모듈과 CSS가 함께 이동합니다. 다만 파일만 나눈다고 모든 번들러에서 결과가 같아지진 않습니다. 소비 앱이 어느 경로를 사용하는지, CSS import의 부수 효과가 보존되는지, 기존 전체 스타일 진입점이 남아 있는지를 확인해야 합니다. [webpack의 부수 효과 안내](https://webpack.js.org/guides/tree-shaking/)
+
+가상 패키지에 Button과 Calendar의 규칙을 따로 넣고 버튼 화면만 빌드해봅니다. Button 규칙이 적용됐는지 확인하고, Calendar 고유 선택자는 어디에서 들어오는지 빌드 출력에서 찾습니다. 검사는 패키지 원본을 연결한 개발 서버와 설치된 배포 파일을 나눠 합니다. Button 스타일이 있다면 성공이라고 끝내지 않고, Calendar 선택자가 없는지와 전체 스타일을 명시적으로 불러오는 기존 소비 앱도 확인합니다.
+
+Bigtablet 작업에서는 소비하는 앱에서 기존 전체 스타일 import도 정리했습니다. **무엇을 가져오면 어떤 스타일이 함께 오는지 소비 앱에서 확인할 수 있어야** 배포 구조를 바꾼 효과가 있습니다. [공개 마이그레이션 가이드](https://github.com/Bigtablet/bigtablet-design-system/blob/develop/docs/MIGRATION.md)

@@ -1,0 +1,31 @@
+---
+title: "목록을 생략한 요청과 빈 목록을 보낸 요청은 같을까요?"
+description: "입력 생략과 null, 빈 배열이 쓰기 요청에서 서로 다른 뜻을 갖는 사례입니다."
+---
+
+가상의 문서 API에서 태그를 수정합니다. 어떤 화면은 제목만 바꾸고, 다른 화면은 기존 태그를 전부 지울 수 있습니다. 읽기 편하다고 서버에서 `tags`가 없거나 `null`이면 모두 빈 배열로 바꾸면, 제목만 바꾼 요청도 태그를 지울 수 있습니다.
+
+서버의 입력 경계에서 비어 있는 목록과 엉뚱한 형식이 들어온 경우를 따로 처리했습니다. 이 글에서는 기존 값을 바꾸는 가상의 태그 편집으로 그 차이를 살펴봅니다.
+
+이 글의 예제는 PATCH에 별도 JSON 규칙을 정한 API입니다. 요청에 목록이 없으면 유지하고, 빈 목록을 주면 지우며, `null`은 타입 오류로 응답합니다. JSON Merge Patch를 채택했다면 `null`의 의미가 다르므로 그 명세의 계약을 따라야 합니다. [RFC 7396의 처리 규칙](https://www.rfc-editor.org/rfc/rfc7396.html#section-2)
+
+```js
+function updateTags(current, patch) {
+  if (!Object.hasOwn(patch, "tags")) return current;
+  if (!Array.isArray(patch.tags)) throw new TypeError("tags must be an array");
+  return patch.tags;
+}
+
+for (const input of [{}, { tags: null }, { tags: [] }, { tags: ["책"] }]) {
+  try {
+    console.log(JSON.stringify(updateTags(["음악"], input)));
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+// ["음악"], tags must be an array, [], ["책"] 순으로 출력
+```
+
+목록 안의 원소까지 유효한지는 별도로 검사해야 합니다. 또 문서를 새로 만드는 API라면 없는 목록을 빈 목록으로 채우는 게 자연스러울 수 있습니다. 편집 요청에 같은 기본값을 적용하는 순간 기존 값을 지우는 동작이 됩니다.
+
+이 요청에서 중요한 테스트는 정상 태그 하나를 넣어 보는 것으로 끝나지 않습니다. **값을 보내지 않았을 때도 기존 값이 그대로 남는지**까지 확인해야 두 행동을 구분할 수 있습니다.

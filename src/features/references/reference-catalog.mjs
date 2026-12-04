@@ -572,4 +572,196 @@ export default {
     "title": "Word 편집·저장 검증",
     "summary": "Microsoft Word에서 파일을 직접 편집하고 저장한 뒤 다시 여는 호환성 검증을 추적합니다."
   },
+  "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html": {
+    "title": "AWS 트랜잭셔널 아웃박스",
+    "summary": "데이터 변경과 전송 기록을 같은 트랜잭션에 두고 중복 전달을 처리하는 패턴을 설명합니다."
+  },
+  "https://docs.spring.io/spring/reference/7.0/data-access/transaction/event.html": {
+    "title": "Spring 트랜잭션 이벤트",
+    "summary": "커밋이나 롤백 등 트랜잭션 단계에 이벤트 리스너를 연결하는 방법을 설명합니다."
+  },
+  "https://fetch.spec.whatwg.org/#dom-global-fetch": {
+    "title": "Fetch 표준의 fetch 메서드",
+    "summary": "네트워크 오류를 거절된 Promise로 전달하고 HTTP 응답을 Response 객체로 구성하는 규칙입니다."
+  },
+  "https://firebase.google.com/docs/cloud-messaging/flutter/receive": {
+    "title": "Firebase Flutter 알림 수신",
+    "summary": "종료 상태나 백그라운드에서 알림을 눌러 앱을 열었을 때 메시지를 가져오는 방법입니다."
+  },
+  "https://github.com/Bigtablet/bigtablet-design-system/blob/develop/docs/MIGRATION.md": {
+    "title": "Bigtablet 디자인 시스템 마이그레이션 가이드",
+    "summary": "컴포넌트별 CSS 도입을 포함해 소비 앱에서 바꿔야 할 사항을 정리합니다."
+  },
+  "https://github.com/Bigtablet/bigtablet-design-system/blob/develop/scripts/build-tokens.mjs": {
+    "title": "Bigtablet 토큰 생성 스크립트",
+    "summary": "원본 토큰에서 각 소비 환경의 출력 파일을 생성하는 공개 스크립트입니다."
+  },
+  "https://github.com/Bigtablet/bigtablet-design-system/commit/1e66a69c76fddd8651e3d3518f8017ac84d75f6b": {
+    "title": "Bigtablet 시각 회귀 검사",
+    "summary": "공통 컴포넌트 비교 테스트와 CI 환경의 기준 이미지를 추가한 변경입니다."
+  },
+  "https://github.com/Bigtablet/bigtablet-design-system/commit/301ebc9": {
+    "title": "Bigtablet 컴포넌트별 CSS 문서",
+    "summary": "전체 스타일 진입점을 제거할 때 소비 앱에서 확인할 설정을 설명한 변경입니다."
+  },
+  "https://github.com/Bigtablet/bigtablet-design-system/commit/32972ad735ff921c2bfc1fa84867cfb50dd1dc96": {
+    "title": "Bigtablet 오버레이 전환",
+    "summary": "오버레이에 CSS 전환과 렌더링 유지 상태를 적용한 변경입니다."
+  },
+  "https://github.com/Bigtablet/bigtablet-design-system/commit/33104c0779616ebff12f5fc4746f2a3d24a0002d": {
+    "title": "Bigtablet 바닐라 폼 감사",
+    "summary": "일반 HTML 폼의 값, 포커스, 접근성 동작을 수정한 공개 변경입니다."
+  },
+  "https://github.com/Bigtablet/bigtablet-design-system/commit/3a9c75010f1f0aeae551e2127e7c4b5f1e7a355e": {
+    "title": "Bigtablet 컴포넌트별 CSS 배포",
+    "summary": "개별 모듈이 필요한 CSS만 불러오도록 배포 진입점을 바꾼 공개 변경입니다."
+  },
+  "https://github.com/Bigtablet/bigtablet-frontend-template": {
+    "title": "Bigtablet Frontend Template",
+    "summary": "구성을 선택해 프로젝트를 생성하는 CLI와 템플릿의 공개 저장소입니다."
+  },
+  "https://github.com/Bigtablet/bigtablet-homepage-web/commit/6f0db18d7ae12b51b619a9b924fc0647c07da964": {
+    "title": "Bigtablet 월 입력 검증",
+    "summary": "지원서의 입학월과 졸업월 비교 및 회귀 테스트를 수정한 공개 변경입니다."
+  },
+  "https://github.com/Bigtablet/bigtablet-homepage-web/commit/98a0d2b0863868db0f04511318c9f308e217b846": {
+    "title": "Bigtablet 첫 화면 영상 로딩",
+    "summary": "이전 홈페이지에서 영상 로딩과 초기 화면 성능을 조정한 공개 변경입니다."
+  },
+  "https://github.com/Bigtablet/bigtablet-homepage-web/commit/cae02df0c5afa0955cf1488c27b4fafe14fcb33f": {
+    "title": "Bigtablet 연혁 애니메이션 정리",
+    "summary": "연혁 애니메이션 범위를 묶어 화면 전환 시 함께 정리하도록 수정했습니다."
+  },
+  "https://gsap.com/docs/v3/GSAP/gsap.context%28%29/": {
+    "title": "GSAP context",
+    "summary": "콜백 안의 애니메이션을 모아두고 실행 범위나 정리 시점을 관리하는 API입니다."
+  },
+  "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#concept-fe-disabled": {
+    "title": "HTML 비활성 폼 컨트롤",
+    "summary": "폼 조작 요소가 비활성화되는 조건과 이벤트 처리 규칙을 정의합니다."
+  },
+  "https://html.spec.whatwg.org/multipage/interaction.html#the-inert-attribute": {
+    "title": "HTML inert 속성",
+    "summary": "현재 상호작용 대상이 아닌 요소와 하위 내용을 탐색에서 제외하는 속성입니다."
+  },
+  "https://html.spec.whatwg.org/multipage/media.html#attr-media-preload": {
+    "title": "HTML 미디어 preload",
+    "summary": "사용자 에이전트에 미디어 데이터 미리 읽기 정도를 알리는 속성을 정의합니다."
+  },
+  "https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-history-scroll-restoration": {
+    "title": "HTML 스크롤 복원",
+    "summary": "세션 기록에서 사용자 에이전트가 스크롤 위치를 복원하는 방식을 설명합니다."
+  },
+  "https://html.spec.whatwg.org/multipage/nav-history-apis.html#the-history-interface": {
+    "title": "HTML 세션 기록 API",
+    "summary": "브라우저의 현재 항목을 교체하거나 새 기록을 추가하는 API를 정의합니다."
+  },
+  "https://park-sangmin.vercel.app/projects/everyhive/": {
+    "title": "박상민 Everyhive 작업 사례",
+    "summary": "Flutter 앱의 메일과 결재, 알림, 교육 영상 및 출시 웹 작업을 소개합니다."
+  },
+  "https://park-sangmin.vercel.app/projects/figma-plugin/": {
+    "title": "박상민 Figma 플러그인 작업 사례",
+    "summary": "화면 변형 정렬과 문서 예제의 Figma 배치 규칙을 공개합니다."
+  },
+  "https://park-sangmin.vercel.app/projects/notiiv/": {
+    "title": "박상민 Notiiv 작업 사례",
+    "summary": "엑셀 일괄 등록, 공통 요청 처리와 모바일 공유 경험을 소개합니다."
+  },
+  "https://playwright.dev/docs/test-snapshots": {
+    "title": "Playwright 시각 비교",
+    "summary": "스크린샷 기준 이미지와 실행 환경 차이를 다루는 테스트 안내입니다."
+  },
+  "https://spec.commonmark.org/0.31.2/#soft-line-breaks": {
+    "title": "CommonMark 문단 내부 줄바꿈",
+    "summary": "일반 줄바꿈이 Markdown 변환에서 가질 수 있는 의미를 정의합니다."
+  },
+  "https://stryker-mutator.io/docs/": {
+    "title": "Stryker 변이 테스트",
+    "summary": "코드에 작은 변이를 적용해 기존 테스트가 결과 차이를 잡는지 확인하는 도구입니다."
+  },
+  "https://turbo.hotwired.dev/reference/events": {
+    "title": "Turbo 렌더 이벤트",
+    "summary": "문서 렌더 전후의 이벤트와 본문 교체 및 모핑 방식에 관한 계약입니다."
+  },
+  "https://webpack.js.org/guides/tree-shaking/": {
+    "title": "webpack 트리 셰이킹",
+    "summary": "쓰이지 않는 코드를 제거할 때 부수 효과가 있는 CSS를 보존하는 조건을 설명합니다."
+  },
+  "https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS": {
+    "title": "PostgreSQL 행 수준 잠금",
+    "summary": "같은 행에 대한 잠금 모드와 충돌하는 갱신의 대기 조건을 설명합니다."
+  },
+  "https://www.postgresql.org/docs/current/queries-limit.html": {
+    "title": "PostgreSQL LIMIT과 OFFSET",
+    "summary": "정렬 순서를 고정해 여러 쪽의 결과를 일관되게 나누는 기준을 설명합니다."
+  },
+  "https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED": {
+    "title": "PostgreSQL Read Committed",
+    "summary": "문장별로 읽을 수 있는 커밋 상태와 트랜잭션 격리 수준을 설명합니다."
+  },
+  "https://www.rfc-editor.org/rfc/rfc4180.html#section-2": {
+    "title": "RFC 4180 CSV 형식",
+    "summary": "CSV의 행과 필드, 큰따옴표로 감싸고 이스케이프하는 규칙을 설명합니다."
+  },
+  "https://www.rfc-editor.org/rfc/rfc5545": {
+    "title": "RFC 5545 iCalendar",
+    "summary": "이벤트의 날짜와 시간, 시간대, 텍스트 속성 및 줄 접기 형식을 정의합니다."
+  },
+  "https://www.rfc-editor.org/rfc/rfc6585.html#section-4": {
+    "title": "RFC 6585 429 응답",
+    "summary": "짧은 시간에 요청이 너무 많았을 때 상태 코드와 Retry-After를 사용할 수 있는 조건을 정의합니다."
+  },
+  "https://www.rfc-editor.org/rfc/rfc7396.html#section-2": {
+    "title": "RFC 7396 JSON Merge Patch",
+    "summary": "생략한 필드를 유지하고 null을 기존 필드 제거 요청으로 해석하는 계약을 설명합니다."
+  },
+  "https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods": {
+    "title": "RFC 9110 HTTP 멱등성",
+    "summary": "같은 요청을 반복했을 때 서버에 의도된 효과가 유지되는 HTTP 메서드의 성질을 설명합니다."
+  },
+  "https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3": {
+    "title": "RFC 9110 Retry-After",
+    "summary": "다음 요청 전 대기 시간에 HTTP 날짜 또는 초 단위 정수를 사용하는 규칙입니다."
+  },
+  "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2": {
+    "title": "RFC 9110 HTTP 메서드의 멱등성",
+    "summary": "통신 오류 후 같은 메서드로 재시도할 때 적용되는 HTTP 메서드의 계약입니다."
+  },
+  "https://www.rfc-editor.org/rfc/rfc9457.html#section-3": {
+    "title": "RFC 9457 Problem Details",
+    "summary": "오류의 기계 판독 형식과 검증 오류가 있는 위치를 표현하는 확장 예제를 제시합니다."
+  },
+  "https://www.w3.org/TR/clipboard-apis/#dom-clipboard-writetext": {
+    "title": "Clipboard API writeText",
+    "summary": "텍스트를 비동기로 클립보드에 쓰고 작업 결과를 Promise로 전달하는 계약입니다."
+  },
+  "https://www.w3.org/TR/css-overflow-3/#scrollbar-gutter-property": {
+    "title": "CSS Overflow scrollbar-gutter",
+    "summary": "스크롤바가 자리를 차지하는 환경에서 스크롤 영역의 여백을 예약하는 속성입니다."
+  },
+  "https://www.w3.org/TR/css-transitions-1/#transition-events": {
+    "title": "CSS Transitions 전환 이벤트",
+    "summary": "CSS 전환이 시작되거나 끝날 때, 또는 취소될 때의 이벤트를 정의합니다."
+  },
+  "https://www.w3.org/TR/mediaqueries-4/#pointer": {
+    "title": "Media Queries 포인터 특성",
+    "summary": "기본 포인터의 정밀도와 여러 입력 수단의 특성을 표현하는 미디어 기능입니다."
+  },
+  "https://www.w3.org/TR/pointerevents3/#the-pointercancel-event": {
+    "title": "Pointer Events pointercancel",
+    "summary": "브라우저가 포인터 입력을 더 이상 일반 이벤트로 보내지 않는 경우를 정의합니다."
+  },
+  "https://www.w3.org/TR/uievents/#event-type-wheel": {
+    "title": "UI Events wheel 이벤트",
+    "summary": "휠 동작이 생성하는 이벤트와 스크롤 등 기본 동작의 취소 조건을 설명합니다."
+  },
+  "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html": {
+    "title": "WCAG 포커스 가림 방지",
+    "summary": "고정 요소 등 다른 콘텐츠가 키보드 포커스를 전부 가리지 않아야 한다는 기준입니다."
+  },
+  "https://www.w3.org/WAI/tutorials/tables/": {
+    "title": "W3C 표 접근성",
+    "summary": "표의 행과 열 머리글을 데이터 셀의 의미와 연결하는 접근성 안내입니다."
+  },
 };
