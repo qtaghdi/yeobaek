@@ -7,18 +7,22 @@ const docs = await getCollection("docs", ({ data }) => !data.draft);
 const titles = new Map(docs.map(({ id, data }) => [id, data.title]));
 const sections = documentSections.map(section => ({
   ...section,
-  chapters: section.chapters.map(chapter => ({
-    ...chapter,
-    articles: chapter.pages.map(slug => {
+  chapters: section.chapters.map(chapter => {
+    const featuredPages = "featuredPages" in chapter ? chapter.featuredPages : chapter.pages.slice(0, 3);
+    const toArticle = (slug: string) => {
       const title = titles.get(slug);
       if (!title) throw new Error(`목차에서 공개 글을 찾을 수 없습니다: ${slug}`);
       return { slug, title };
-    }),
-  })),
+    };
+    return {
+      ...chapter,
+      featuredArticles: featuredPages.map(toArticle),
+      otherArticles: chapter.pages.filter(slug => !featuredPages.includes(slug)).map(toArticle),
+    };
+  }),
 }));
 const chapters = sections.flatMap(section => section.chapters);
-const articleCount = chapters.reduce((count, chapter) => count + chapter.articles.length, 0);
-const featuredArticleCount = 3;
+const articleCount = chapters.reduce((count, chapter) => count + chapter.pages.length, 0);
 ---
 
 <div class="chapter-heading">
@@ -35,7 +39,7 @@ const featuredArticleCount = 3;
     <section class="chapter-section" aria-labelledby={`section-${id}`}>
       <h3 id={`section-${id}`} tabindex="-1">{title}</h3>
       <div class="chapter-section__chapters" data-columns={chapters.length}>
-        {chapters.map(({number, title, description, articles}) => {
+        {chapters.map(({number, title, description, featuredArticles, otherArticles}) => {
           const chapterId = `chapter-${Number(number)}`;
           return (
             <section class="chapter" aria-labelledby={chapterId}>
@@ -47,17 +51,17 @@ const featuredArticleCount = 3;
                 <p>{description}</p>
               </div>
               <div class="chapter-articles not-content">
-                <ul role="list">
-                  {articles.slice(0, featuredArticleCount).map(({slug, title}) => <li><a href={`./${slug}/`}>{title}</a></li>)}
+                <ul class="chapter-featured" role="list">
+                  {featuredArticles.map(({slug, title}) => <li><a href={`./${slug}/`}>{title}</a></li>)}
                 </ul>
-                {articles.length > featuredArticleCount && (
+                {otherArticles.length > 0 && (
                   <details class="chapter-extra">
                     <summary aria-describedby={chapterId}>
                       <span class="chapter-expand">전체 펼치기</span>
                       <span class="chapter-collapse">접기</span>
                     </summary>
                     <ul role="list">
-                      {articles.slice(featuredArticleCount).map(({slug, title}) => <li><a href={`./${slug}/`}>{title}</a></li>)}
+                      {otherArticles.map(({slug, title}) => <li><a href={`./${slug}/`}>{title}</a></li>)}
                     </ul>
                   </details>
                 )}

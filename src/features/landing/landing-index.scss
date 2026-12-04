@@ -39,9 +39,16 @@
     align-items: center;
     min-block-size: 2.75rem;
     padding-inline: .6rem;
+    border-radius: var(--radius-control);
     color: var(--text);
     font-size: .875rem;
     text-underline-offset: .22em;
+
+    &:is(:hover, :focus-visible) { background-color: var(--surface); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color var(--motion-control) var(--ease-out);
+    }
   }
 }
 
@@ -57,11 +64,27 @@
     min-inline-size: 0;
 
     > h3 {
+      position: relative;
+      inline-size: fit-content;
       margin: 0 0 .85rem;
       font-size: 1.15rem;
       font-weight: 700;
       line-height: 1.4;
       scroll-margin-block-start: calc(var(--sl-nav-height, 4rem) + .75rem);
+
+      &:target::after {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: -.22rem;
+        block-size: 2px;
+        background-color: currentColor;
+        content: "";
+        transform-origin: left;
+
+        @media (prefers-reduced-motion: no-preference) {
+          animation: chapter-target-reveal 220ms var(--ease-out) both;
+        }
+      }
     }
   }
 
@@ -165,6 +188,32 @@
     &[open] .chapter-expand {
       display: none;
     }
+
+    @media (prefers-reduced-motion: no-preference) {
+      > summary { transition: color var(--motion-control) var(--ease-out); }
+      > summary::after { transition: transform var(--motion-control) var(--ease-out); }
+
+      @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+        &::details-content {
+          block-size: 0;
+          overflow: clip;
+          opacity: 0;
+          interpolate-size: allow-keywords;
+          transition: block-size 220ms var(--ease-out), opacity 180ms ease,
+            content-visibility 220ms allow-discrete;
+        }
+
+        &[open]::details-content {
+          block-size: auto;
+          opacity: 1;
+        }
+
+        &[open]:has(ul :focus-visible)::details-content {
+          overflow: visible;
+          transition: none;
+        }
+      }
+    }
   }
 
   @media (min-width: 63rem) {
@@ -177,8 +226,17 @@
     .chapter-section__chapters:not([data-columns="1"]) > .chapter {
       display: grid;
       grid-template-rows: subgrid;
-      grid-row: span 2;
+      grid-row: span 5;
     }
+
+    .chapter-section__chapters:not([data-columns="1"]) :is(.chapter-articles, .chapter-featured) {
+      display: grid;
+      grid-template-rows: subgrid;
+      align-items: start;
+    }
+
+    .chapter-section__chapters:not([data-columns="1"]) .chapter-articles { grid-row: span 4; }
+    .chapter-section__chapters:not([data-columns="1"]) .chapter-featured { grid-row: span 3; }
   }
 
   @media (46rem < width < 63rem) {
@@ -190,4 +248,9 @@
   @media (max-width: 46rem) {
     .chapter-section__chapters { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
   }
+}
+
+@keyframes chapter-target-reveal {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
