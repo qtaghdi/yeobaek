@@ -105,27 +105,56 @@
     overflow-wrap: anywhere;
   }
 
-  .chapter-articles ul {
-    margin: 0;
-    padding: .7rem 0 0;
-    list-style: none;
+  .chapter-articles {
+    margin-block-start: 0;
+
+    ul {
+      margin: 0;
+      padding: .5rem 0 0;
+      list-style: none;
+    }
   }
 
   .chapter-extra {
-    margin-block-start: .3rem;
-
     > summary {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
       inline-size: fit-content;
       min-block-size: 2.75rem;
-      padding: .55rem .35rem;
+      margin-inline-start: -.55rem;
+      padding: .45rem .55rem;
+      border-radius: var(--radius-control);
       color: var(--text-muted);
       font-size: .875rem;
+      line-height: 1.55;
       cursor: pointer;
+
+      &::-webkit-details-marker { display: none; }
+
+      &::after {
+        content: "";
+        inline-size: .38rem;
+        block-size: .38rem;
+        border-inline-end: 1px solid currentColor;
+        border-block-end: 1px solid currentColor;
+        transform: translateY(-.09rem) rotate(45deg);
+      }
     }
 
-    > summary:hover,
-    > summary:focus-visible {
+    > summary:hover {
       color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: .2em;
+    }
+
+    > summary:focus-visible {
+      outline: var(--focus-width) solid var(--focus);
+      outline-offset: var(--focus-offset);
+    }
+
+    &[open] > summary::after {
+      transform: translateY(.09rem) rotate(225deg);
     }
 
     ul {

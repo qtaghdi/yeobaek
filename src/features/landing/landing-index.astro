@@ -46,7 +46,7 @@ const featuredArticleCount = 3;
                 </div>
                 <p>{description}</p>
               </div>
-              <div class="chapter-articles">
+              <div class="chapter-articles not-content">
                 <ul role="list">
                   {articles.slice(0, featuredArticleCount).map(({slug, title}) => <li><a href={`./${slug}/`}>{title}</a></li>)}
                 </ul>

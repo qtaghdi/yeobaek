@@ -25,6 +25,13 @@ export const auditPublishedNavigation = async (browser, origin, screenshotDir) =
 
     const firstChapter = chapterLists.first();
     const summary = firstChapter.locator("summary");
+    assert.ok(await firstChapter.evaluate(chapter => {
+      const article = chapter.querySelector("li > a");
+      const control = chapter.querySelector("summary");
+      const textLeft = element => element.getBoundingClientRect().left + parseFloat(getComputedStyle(element).paddingLeft);
+      return Math.abs(textLeft(article) - textLeft(control)) <= 1 &&
+        getComputedStyle(control.parentElement).borderLeftWidth === "0px";
+    }), "목차에서 펼치기와 글의 텍스트 시작점을 맞춘다");
     await summary.press("Enter");
     assert.equal(await firstChapter.getByRole("link").count(), sections[0].pages.length);
     assert.equal(await summary.locator(".chapter-collapse").isVisible(), true);
