@@ -625,6 +625,7 @@ mobile-starlight-toc .dropdown {
     text-decoration: none;
     scroll-margin-block-start: 6rem;
     &::before, &::after { content: none; }
+    &[data-reference-kind="portfolio"] { white-space: nowrap; }
     .reference-citation__label {
       text-decoration: underline;
       text-underline-offset: .2em;

@@ -657,14 +657,17 @@ export default {
     "summary": "브라우저의 현재 항목을 교체하거나 새 기록을 추가하는 API를 정의합니다."
   },
   "https://park-sangmin.vercel.app/projects/everyhive/": {
+    "kind": "portfolio",
     "title": "포트폴리오 · 업무용 앱과 출시 웹",
     "summary": "Flutter 앱의 메일과 결재, 알림, 교육 영상 및 출시 웹 작업을 소개합니다."
   },
   "https://park-sangmin.vercel.app/projects/figma-plugin/": {
+    "kind": "portfolio",
     "title": "포트폴리오 · Figma 플러그인",
     "summary": "화면 변형 정렬과 문서 예제의 Figma 배치 규칙을 공개합니다."
   },
   "https://park-sangmin.vercel.app/projects/notiiv/": {
+    "kind": "portfolio",
     "title": "포트폴리오 · 일괄 등록과 모바일 공유",
     "summary": "엑셀 일괄 등록, 공통 요청 처리와 모바일 공유 경험을 소개합니다."
   },
