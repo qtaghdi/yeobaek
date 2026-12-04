@@ -30,6 +30,10 @@ const articleCount = chapters.reduce((count, chapter) => count + chapter.pages.l
   <span>{chapters.length}개 장 · {articleCount}개 글</span>
 </div>
 
+<script>
+  import "./chapter-disclosure";
+</script>
+
 <nav class="chapter-shortcuts" aria-label="분야 바로가기">
   {sections.map(({ id, title }) => <a href={`#section-${id}`}>{title}</a>)}
 </nav>

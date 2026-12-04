@@ -153,6 +153,45 @@ export const auditPublishedNavigation = async (browser, origin, screenshotDir) =
     } finally {
       await noScript.close();
     }
+    const animated = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
+    try {
+      await animated.goto(base);
+      const motion = await animated.locator(".chapter-extra").first().evaluate(async details => {
+        const summary = details.querySelector("summary");
+        const list = details.querySelector("ul");
+        const middle = () => {
+          const animation = list.getAnimations()[0];
+          animation.pause();
+          animation.currentTime = 100;
+          return animation;
+        };
+        const complete = animation => {
+          const finished = new Promise(resolve => animation.addEventListener("finish", resolve, { once: true }));
+          animation.finish();
+          return finished;
+        };
+        summary.click();
+        const enter = middle();
+        const openingHeight = list.getBoundingClientRect().height;
+        await complete(enter);
+        const fullHeight = list.getBoundingClientRect().height;
+        summary.click();
+        middle();
+        const closingHeight = list.getBoundingClientRect().height;
+        const linksInert = list.inert;
+        summary.click();
+        await complete(middle());
+        const reopened = details.open && !list.inert;
+        summary.click();
+        await complete(middle());
+        return { openingHeight, fullHeight, closingHeight, linksInert, reopened, closed: !details.open };
+      });
+      assert.ok(motion.openingHeight > 0 && motion.openingHeight < motion.fullHeight, JSON.stringify(motion));
+      assert.ok(motion.closingHeight > 0 && motion.closingHeight < motion.fullHeight, JSON.stringify(motion));
+      assert.ok(motion.linksInert && motion.reopened && motion.closed, JSON.stringify(motion));
+    } finally {
+      await animated.close();
+    }
     console.log("Published navigation, chapter shortcuts and disclosure, mobile menu and nested sidebar persistence passed");
   } finally {
     await page.close();
