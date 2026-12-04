@@ -571,7 +571,8 @@ const checkCalendarProse = async (browser, engine) => {
   page.on("pageerror", error => errors.push(error.message));
   try {
     await go(page, "integrations/calendar-export-timezones/");
-    const paragraph = page.locator("article p[data-juliya-wrapped=true]").filter({ hasText: /^iCalendar 파일 하나에/ });
+    // Font metrics can select native fallback. Verify the rendered line in either case.
+    const paragraph = page.locator("article p").filter({ hasText: /^iCalendar 파일 하나에/ });
     await paragraph.waitFor();
     await page.setViewportSize({ width: 320, height: 900 });
     await settle(page);
