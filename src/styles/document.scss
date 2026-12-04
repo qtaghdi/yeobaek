@@ -622,10 +622,13 @@ mobile-starlight-toc .dropdown {
   a[data-reference-citation] {
     color: var(--text);
     padding: 0;
-    text-decoration: underline;
-    text-underline-offset: .2em;
+    text-decoration: none;
     scroll-margin-block-start: 6rem;
     &::before, &::after { content: none; }
+    .reference-citation__label {
+      text-decoration: underline;
+      text-underline-offset: .2em;
+    }
     .reference-citation__number {
       margin-inline-start: .18em;
       font-size: .72em;

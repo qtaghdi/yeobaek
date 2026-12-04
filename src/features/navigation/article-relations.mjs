@@ -211,6 +211,46 @@ const topicGroups = [
   [
     "backend/restore-state-with-utc-timestamps",
     "integrations/calendar-export-timezones"
+  ],
+  [
+    "accessibility/escape-in-nested-overlays",
+    "accessibility/dialog-focus",
+    "design-system/overlay-exit-lifecycle"
+  ],
+  [
+    "accessibility/status-message-live-region",
+    "design/feedback",
+    "design/clipboard-copy-feedback"
+  ],
+  [
+    "css/stable-table-width-on-reveal",
+    "css/table-skeleton-and-scrollbar",
+    "css/responsive-table-semantics"
+  ],
+  [
+    "browser/media-metadata-before-hydration",
+    "css/defer-home-video",
+    "react/video-position-vs-watch-history"
+  ],
+  [
+    "react/unread-state-and-late-responses",
+    "react/batch-actions-and-stale-responses",
+    "react/cached-inbox-refresh"
+  ],
+  [
+    "architecture/fixed-time-for-browser-captures",
+    "architecture/visual-regression-baselines",
+    "architecture/store-screenshot-fixtures"
+  ],
+  [
+    "backend/list-counts-with-batch-aggregation",
+    "backend/server-stable-paging-tiebreaker",
+    "backend/server-filtered-table-and-csv"
+  ],
+  [
+    "ai/restored-and-live-observation-identity",
+    "ai/observations-and-single-pass",
+    "backend/restore-state-with-utc-timestamps"
   ]
 ];
 

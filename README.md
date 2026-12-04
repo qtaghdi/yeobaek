@@ -25,6 +25,8 @@
   - [마지막 페이지에서 다음 버튼이 꺼지면 포커스는 어디로 갈까요?](https://qtaghdi.github.io/yeobaek/accessibility/keyboard-focus-at-edges/)
   - [스크롤로 숨긴 장면에 왜 Tab 키가 들어갈까요?](https://qtaghdi.github.io/yeobaek/accessibility/scroll-scenes-and-inert/)
   - [언어를 바꿔도 읽던 위치를 유지할 수 있을까요?](https://qtaghdi.github.io/yeobaek/accessibility/locale-switch-restore-position/)
+  - [메뉴 위에서 Escape를 누르면 모달도 닫혀야 할까요?](https://qtaghdi.github.io/yeobaek/accessibility/escape-in-nested-overlays/)
+  - [저장 토스트가 보이는데 왜 읽히지 않을까요?](https://qtaghdi.github.io/yeobaek/accessibility/status-message-live-region/)
 - CSS·텍스트·렌더링
   - [CSS를 덮어썼는데 적용되지 않는 이유](https://qtaghdi.github.io/yeobaek/css/cascade/)
   - [flex: 1인데 왜 화면 밖으로 넘어갈까?](https://qtaghdi.github.io/yeobaek/css/flex-overflow/)
@@ -39,6 +41,8 @@
   - [첫 화면의 영상은 언제 내려받아야 할까요?](https://qtaghdi.github.io/yeobaek/css/defer-home-video/)
   - [표가 로딩될 때 왜 툴바가 옆으로 움직일까요?](https://qtaghdi.github.io/yeobaek/css/table-skeleton-and-scrollbar/)
   - [모바일에서 표를 카드로 바꾸면 열 제목은 어디로 갈까요?](https://qtaghdi.github.io/yeobaek/css/responsive-table-semantics/)
+  - [표의 가려진 값을 펼치면 옆 열도 움직여야 할까요?](https://qtaghdi.github.io/yeobaek/css/stable-table-width-on-reveal/)
+  - [이벤트를 연결하기 전에 영상 정보가 도착하면 어떻게 할까요?](https://qtaghdi.github.io/yeobaek/browser/media-metadata-before-hydration/)
 - React와 상태·데이터
   - [TypeScript 타입은 런타임에도 안전할까?](https://qtaghdi.github.io/yeobaek/language/type-runtime/)
   - [상태를 바꿨는데 값이 그대로인 이유](https://qtaghdi.github.io/yeobaek/react/state-snapshot/)
@@ -58,6 +62,7 @@
   - [영상의 마지막 재생 위치와 실제 시청 구간은 어떻게 다를까요?](https://qtaghdi.github.io/yeobaek/react/video-position-vs-watch-history/)
   - [표의 필터를 URL에 남기면 어떤 행동이 달라질까요?](https://qtaghdi.github.io/yeobaek/react/dashboard-filters-in-url/)
   - [저장 후 페이지를 바꿔 끼울 때 보고 있던 표는 어떻게 유지할까요?](https://qtaghdi.github.io/yeobaek/react/server-replace-body-restore-context/)
+  - [모두 읽었는데 왜 읽지 않음 표시가 다시 붙을까요?](https://qtaghdi.github.io/yeobaek/react/unread-state-and-late-responses/)
 
 ### 디자인
 
@@ -100,6 +105,7 @@
   - [같은 앱에서 폰·태블릿 스토어 스크린샷을 어떻게 만들까요?](https://qtaghdi.github.io/yeobaek/architecture/store-screenshot-fixtures/)
   - [조건을 뒤집었는데도 테스트가 통과한다면](https://qtaghdi.github.io/yeobaek/architecture/mutation-testing-missing-assertions/)
   - [공통 패키지의 테스트가 초록색인데 소비 앱은 왜 깨질까요?](https://qtaghdi.github.io/yeobaek/architecture/shared-package-consumer-checks/)
+  - [같은 화면을 찍었는데 날짜가 왜 달라질까요?](https://qtaghdi.github.io/yeobaek/architecture/fixed-time-for-browser-captures/)
 - 도구 연동과 파일 형식
   - [재생 위치가 40초면 Discord에는 무엇을 보내야 할까?](https://qtaghdi.github.io/yeobaek/integrations/apple-music-presence/)
   - [Word 드롭다운에서 항목 하나를 고르면 문서에는 뭐가 바뀔까?](https://qtaghdi.github.io/yeobaek/integrations/docx-dropdown-choice/)
@@ -124,6 +130,7 @@
   - [화면에서 본 검색 결과와 내려받은 CSV가 왜 다를까요?](https://qtaghdi.github.io/yeobaek/backend/server-filtered-table-and-csv/)
   - [DB가 롤백될 수 있는데 외부 시스템에 먼저 알려도 될까요?](https://qtaghdi.github.io/yeobaek/backend/server-after-commit-external-sync/)
   - [재시작 뒤 UTC 기록을 읽지 못하면 어떤 상태가 달라질까요?](https://qtaghdi.github.io/yeobaek/backend/restore-state-with-utc-timestamps/)
+  - [목록에 건수를 붙일 때 한 행씩 다시 조회해야 할까요?](https://qtaghdi.github.io/yeobaek/backend/list-counts-with-batch-aggregation/)
 
 ### AI
 
@@ -132,3 +139,4 @@
 - 영상 인식과 이벤트 처리
   - [카메라가 두 번 봤는데, 왜 한 번만 처리해야 할까요?](https://qtaghdi.github.io/yeobaek/ai/observations-and-single-pass/)
   - [늦게 도착한 관측이 최신 상태를 덮어쓰면 어떻게 될까요?](https://qtaghdi.github.io/yeobaek/ai/late-observations-and-session-state/)
+  - [복원한 목록과 실시간 목록에 왜 같은 대상이 두 번 잡힐까요?](https://qtaghdi.github.io/yeobaek/ai/restored-and-live-observation-identity/)

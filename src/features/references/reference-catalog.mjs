@@ -617,19 +617,19 @@ export default {
     "summary": "개별 모듈이 필요한 CSS만 불러오도록 배포 진입점을 바꾼 공개 변경입니다."
   },
   "https://github.com/Bigtablet/bigtablet-frontend-template": {
-    "title": "Bigtablet Frontend Template",
+    "title": "프로젝트 생성 CLI 공개 저장소",
     "summary": "구성을 선택해 프로젝트를 생성하는 CLI와 템플릿의 공개 저장소입니다."
   },
   "https://github.com/Bigtablet/bigtablet-homepage-web/commit/6f0db18d7ae12b51b619a9b924fc0647c07da964": {
-    "title": "Bigtablet 월 입력 검증",
+    "title": "월 입력 검증 변경",
     "summary": "지원서의 입학월과 졸업월 비교 및 회귀 테스트를 수정한 공개 변경입니다."
   },
   "https://github.com/Bigtablet/bigtablet-homepage-web/commit/98a0d2b0863868db0f04511318c9f308e217b846": {
-    "title": "Bigtablet 첫 화면 영상 로딩",
+    "title": "첫 화면 영상 로딩 변경",
     "summary": "이전 홈페이지에서 영상 로딩과 초기 화면 성능을 조정한 공개 변경입니다."
   },
   "https://github.com/Bigtablet/bigtablet-homepage-web/commit/cae02df0c5afa0955cf1488c27b4fafe14fcb33f": {
-    "title": "Bigtablet 연혁 애니메이션 정리",
+    "title": "연혁 애니메이션 정리",
     "summary": "연혁 애니메이션 범위를 묶어 화면 전환 시 함께 정리하도록 수정했습니다."
   },
   "https://gsap.com/docs/v3/GSAP/gsap.context%28%29/": {
@@ -657,15 +657,15 @@ export default {
     "summary": "브라우저의 현재 항목을 교체하거나 새 기록을 추가하는 API를 정의합니다."
   },
   "https://park-sangmin.vercel.app/projects/everyhive/": {
-    "title": "박상민 Everyhive 작업 사례",
+    "title": "포트폴리오 · 업무용 앱과 출시 웹",
     "summary": "Flutter 앱의 메일과 결재, 알림, 교육 영상 및 출시 웹 작업을 소개합니다."
   },
   "https://park-sangmin.vercel.app/projects/figma-plugin/": {
-    "title": "박상민 Figma 플러그인 작업 사례",
+    "title": "포트폴리오 · Figma 플러그인",
     "summary": "화면 변형 정렬과 문서 예제의 Figma 배치 규칙을 공개합니다."
   },
   "https://park-sangmin.vercel.app/projects/notiiv/": {
-    "title": "박상민 Notiiv 작업 사례",
+    "title": "포트폴리오 · 일괄 등록과 모바일 공유",
     "summary": "엑셀 일괄 등록, 공통 요청 처리와 모바일 공유 경험을 소개합니다."
   },
   "https://playwright.dev/docs/test-snapshots": {
@@ -775,5 +775,21 @@ export default {
   "https://docs.python.org/3/library/datetime.html#datetime.datetime.fromisoformat": {
     "title": "Python datetime.fromisoformat",
     "summary": "ISO 8601 문자열에서 날짜와 시각을 읽는 범위와 Python 3.11의 변경을 설명합니다."
+  },
+  "https://www.postgresql.org/docs/current/tutorial-agg.html": {
+    "title": "PostgreSQL 집계와 그룹화",
+    "summary": "집계 함수와 GROUP BY로 그룹별 결과를 계산하는 계약을 설명합니다."
+  },
+  "https://www.w3.org/TR/CSS22/tables.html#width-layout": {
+    "title": "CSS 표의 열 폭 계산",
+    "summary": "고정 표 레이아웃과 자동 표 레이아웃에서 열의 폭을 어떻게 구하는지 설명합니다."
+  },
+  "https://html.spec.whatwg.org/multipage/media.html#event-media-loadedmetadata": {
+    "title": "HTML 미디어 이벤트",
+    "summary": "미디어 메타데이터를 읽었을 때 발생하는 이벤트와 요소에 남는 상태를 정의합니다."
+  },
+  "https://playwright.dev/docs/clock": {
+    "title": "Playwright Clock",
+    "summary": "시각만 고정하는 경우와 타이머 진행을 제어하는 경우에 사용하는 API를 설명합니다."
   },
 };

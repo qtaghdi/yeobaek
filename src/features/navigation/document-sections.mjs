@@ -27,6 +27,8 @@ export const documentSections = [
           "accessibility/keyboard-focus-at-edges",
           "accessibility/scroll-scenes-and-inert",
           "accessibility/locale-switch-restore-position",
+          "accessibility/escape-in-nested-overlays",
+          "accessibility/status-message-live-region",
         ],
       },
       {
@@ -52,6 +54,8 @@ export const documentSections = [
           "css/defer-home-video",
           "css/table-skeleton-and-scrollbar",
           "css/responsive-table-semantics",
+          "css/stable-table-width-on-reveal",
+          "browser/media-metadata-before-hydration",
         ],
       },
       {
@@ -82,6 +86,7 @@ export const documentSections = [
           "react/video-position-vs-watch-history",
           "react/dashboard-filters-in-url",
           "react/server-replace-body-restore-context",
+          "react/unread-state-and-late-responses",
         ],
       },
     ],
@@ -176,6 +181,7 @@ export const documentSections = [
           "architecture/store-screenshot-fixtures",
           "architecture/mutation-testing-missing-assertions",
           "architecture/shared-package-consumer-checks",
+          "architecture/fixed-time-for-browser-captures",
         ],
       },
       {
@@ -226,6 +232,7 @@ export const documentSections = [
           "backend/server-filtered-table-and-csv",
           "backend/server-after-commit-external-sync",
           "backend/restore-state-with-utc-timestamps",
+          "backend/list-counts-with-batch-aggregation",
         ],
       },
     ],
@@ -248,6 +255,7 @@ export const documentSections = [
         pages: [
           "ai/observations-and-single-pass",
           "ai/late-observations-and-session-state",
+          "ai/restored-and-live-observation-identity",
         ],
       },
     ],

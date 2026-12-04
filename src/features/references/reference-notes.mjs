@@ -174,7 +174,11 @@ export const rehypeReferenceNotes = () => (tree) => {
         decorateCitation(citation);
         citation.properties.dataReferenceCitation = "";
         citation.properties.ariaLabel = `${label} 참고 자료 ${number}`;
-        citation.children = [...source.children, element("sup", { className: ["reference-citation__number"], ariaHidden: "true" }, citation.children)];
+        citation.children = [
+          element("span", { className: ["reference-citation__label"] }, source.children),
+          text("\u2060"),
+          element("sup", { className: ["reference-citation__number"], ariaHidden: "true" }, citation.children),
+        ];
         children.push(citation);
         index++;
         continue;

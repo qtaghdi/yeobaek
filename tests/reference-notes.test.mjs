@@ -83,9 +83,12 @@ test("generated reference unifies link and number while preserving exact return 
     assert.equal(link.properties.dataReferenceCitation, "");
     assert.equal(link.properties.ariaLabel, "MDN 참고 자료 1");
     assert.deepEqual(link.properties.ariaDescribedBy, ["footnote-label"]);
-    assert.equal(link.children[0].tagName, "strong");
-    assert.equal(link.children[1].tagName, "sup");
-    assert.equal(link.children[1].children[0].value, "1");
+    const [label, joiner, number] = link.children;
+    assert.deepEqual(label.properties.className, ["reference-citation__label"]);
+    assert.equal(label.children[0].tagName, "strong");
+    assert.equal(joiner.value, "\u2060");
+    assert.equal(number.tagName, "sup");
+    assert.equal(number.children[0].value, "1");
   }
   assert.equal(unrelated.properties.href, "../internal/");
   assert.equal(heading.children[0].value, "참고 자료");
