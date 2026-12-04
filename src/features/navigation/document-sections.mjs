@@ -8,6 +8,11 @@ export const documentSections = [
         number: "01",
         title: "웹 플랫폼과 접근성",
         description: "브라우저 이벤트와 키보드·포커스",
+        featuredPages: [
+          "accessibility/keyboard-focus-at-edges",
+          "accessibility/pdf-gestures-and-webviews",
+          "accessibility/reference-tooltip",
+        ],
         pages: [
           "browser/events",
           "accessibility/semantic-controls",
@@ -28,6 +33,11 @@ export const documentSections = [
         number: "02",
         title: "CSS·텍스트·렌더링",
         description: "레이아웃, CSS 우선순위, 한국어 줄바꿈",
+        featuredPages: [
+          "css/text-wrap",
+          "css/table-skeleton-and-scrollbar",
+          "css/defer-home-video",
+        ],
         pages: [
           "css/cascade",
           "css/flex-overflow",
@@ -48,6 +58,11 @@ export const documentSections = [
         number: "03",
         title: "React와 상태·데이터",
         description: "React 상태와 타입, 비동기 요청",
+        featuredPages: [
+          "react/query-keys-and-first-render",
+          "react/dashboard-filters-in-url",
+          "react/batch-actions-and-stale-responses",
+        ],
         pages: [
           "language/type-runtime",
           "react/state-snapshot",
@@ -80,6 +95,11 @@ export const documentSections = [
         number: "04",
         title: "컴포넌트와 디자인 시스템",
         description: "디자인 토큰, 공개 API와 호환성",
+        featuredPages: [
+          "design-system/design-token-generated-outputs",
+          "design-system/component-api",
+          "design-system/component-css-distribution",
+        ],
         pages: [
           "design-system/tokens",
           "design-system/why-design-system",
@@ -97,6 +117,11 @@ export const documentSections = [
         number: "05",
         title: "복합 인터랙션과 제품 UI",
         description: "정보의 위계, 로딩과 피드백",
+        featuredPages: [
+          "design/spreadsheet-import-error-recovery",
+          "design/feedback",
+          "design/team-balance",
+        ],
         pages: [
           "design/visual-hierarchy",
           "design/loading-states",
@@ -123,6 +148,11 @@ export const documentSections = [
         number: "06",
         title: "아키텍처와 개발자 경험",
         description: "기능과 모듈의 경계를 정하는 기준",
+        featuredPages: [
+          "architecture/shared-request-handling",
+          "architecture/module-boundaries",
+          "architecture/scaffold-cli-defaults",
+        ],
         pages: [
           "architecture/module-boundaries",
           "architecture/monorepo",
@@ -134,6 +164,11 @@ export const documentSections = [
         number: "07",
         title: "검증·배포·운영",
         description: "테스트 대상과 빌드·배포의 조건",
+        featuredPages: [
+          "architecture/mutation-testing-missing-assertions",
+          "architecture/visual-regression-baselines",
+          "architecture/delivery",
+        ],
         pages: [
           "architecture/testing",
           "architecture/delivery",
@@ -147,6 +182,11 @@ export const documentSections = [
         number: "08",
         title: "도구 연동과 파일 형식",
         description: "앱 연동과 문서에 값을 저장하는 법",
+        featuredPages: [
+          "integrations/docx-dropdown-choice",
+          "integrations/calendar-export-timezones",
+          "integrations/figma-docs-order-and-layout",
+        ],
         pages: [
           "integrations/apple-music-presence",
           "integrations/docx-dropdown-choice",
@@ -167,6 +207,11 @@ export const documentSections = [
         number: "09",
         title: "데이터와 쓰기 요청",
         description: "동시 수정과 재전송 처리",
+        featuredPages: [
+          "backend/server-last-owner-concurrent-removal",
+          "backend/error-grouping",
+          "backend/server-after-commit-external-sync",
+        ],
         pages: [
           "backend/workbook-revisions",
           "backend/error-grouping",

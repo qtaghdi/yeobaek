@@ -8,18 +8,28 @@ export const auditPublishedNavigation = async (browser, origin, screenshotDir) =
     await page.goto(base);
     const index = page.locator(".chapter-index");
     const articles = await index.locator("a").evaluateAll(links => links.map(link => new URL(link.href).pathname));
-    const expected = documentSections.flatMap(section => section.chapters.flatMap(chapter => chapter.pages.map(route => "/yeobaek/" + route + "/")));
+    const chapters = documentSections.flatMap(section => section.chapters);
+    const routePath = route => "/yeobaek/" + route + "/";
+    const featuredPages = chapter => chapter.featuredPages ?? chapter.pages.slice(0, 3);
+    const expected = chapters.flatMap(chapter => {
+      const featured = featuredPages(chapter);
+      return [...featured, ...chapter.pages.filter(route => !featured.includes(route))].map(routePath);
+    });
     assert.deepEqual(articles, expected);
     assert.deepEqual(await index.locator(".chapter-section > h3").allTextContents(), ["프론트엔드", "디자인", "개발과 운영", "백엔드", "AI"]);
     assert.match(await page.locator(".chapter-heading").textContent(), new RegExp(`${expected.length}개 글`));
-    const sections = documentSections.flatMap(section => section.chapters);
     const shortcuts = page.getByRole("navigation", { name: "분야 바로가기" });
     assert.deepEqual(await shortcuts.getByRole("link").evaluateAll(links => links.map(link => link.hash)),
       documentSections.map(section => `#section-${section.id}`));
     const chapterLists = index.locator(".chapter");
-    for (const [index, chapter] of sections.entries()) {
-      const chapterList = chapterLists.nth(index);
-      assert.equal(await chapterList.getByRole("link").count(), Math.min(3, chapter.pages.length), chapter.title);
+    for (const [position, chapter] of chapters.entries()) {
+      const chapterList = chapterLists.nth(position);
+      const featured = featuredPages(chapter);
+      assert.equal(featured.length, Math.min(3, chapter.pages.length), chapter.title);
+      assert.equal(new Set(featured).size, featured.length, chapter.title);
+      assert.ok(featured.every(route => chapter.pages.includes(route)), chapter.title);
+      assert.deepEqual(await chapterList.getByRole("link").evaluateAll(links => links.map(link => new URL(link.href).pathname)),
+        featured.map(routePath), chapter.title);
       assert.equal(await chapterList.locator("details").count(), chapter.pages.length > 3 ? 1 : 0, chapter.title);
     }
 
@@ -33,7 +43,7 @@ export const auditPublishedNavigation = async (browser, origin, screenshotDir) =
         getComputedStyle(control.parentElement).borderLeftWidth === "0px";
     }), "목차에서 펼치기와 글의 텍스트 시작점을 맞춘다");
     await summary.press("Enter");
-    assert.equal(await firstChapter.getByRole("link").count(), sections[0].pages.length);
+    assert.equal(await firstChapter.getByRole("link").count(), chapters[0].pages.length);
     assert.equal(await summary.locator(".chapter-collapse").isVisible(), true);
     await summary.press("Space");
     assert.equal(await firstChapter.getByRole("link").count(), 3);
@@ -51,8 +61,13 @@ export const auditPublishedNavigation = async (browser, origin, screenshotDir) =
         const original = description.textContent;
         description.textContent += " 설명이 길어서 두 줄 이상 이어지는 경우에도 장 제목과 첫 번째 글의 위치를 확인합니다.";
         const firstRow = chapters.slice(0, columns);
-        const listStarts = firstRow.map(chapter => chapter.querySelector("li > a").getBoundingClientRect().top);
-        const aligned = Math.max(...listStarts) - Math.min(...listStarts) <= 1;
+        const aligned = [
+          ...[1, 2, 3].map(row => `.chapter-featured li:nth-child(${row}) > a`),
+          ".chapter-extra > summary",
+        ].every(selector => {
+          const tops = firstRow.map(chapter => chapter.querySelector(selector).getBoundingClientRect().top);
+          return Math.max(...tops) - Math.min(...tops) <= 1;
+        });
         const overflow = sections.some(section => section.scrollWidth > section.clientWidth + 1);
         const introSpacing = gap(title, tagline) > 0 && gap(title, tagline) < gap(tagline, document.querySelector(".hero .actions"));
         description.textContent = original;
@@ -98,6 +113,8 @@ export const auditPublishedNavigation = async (browser, origin, screenshotDir) =
     const backendSummary = backendSection.locator("summary");
     await backendSummary.click();
     assert.equal(await backendSection.getByRole("link").count(), documentSections.find(section => section.id === "backend").chapters[0].pages.length);
+    const designSection = index.locator(".chapter-section").filter({ has: page.locator("#section-design") });
+    await designSection.locator(".chapter").first().locator("summary").click();
     const design = index.getByRole("link", { name: "디자인 토큰은 왜 필요할까?" });
     await design.click();
     await page.waitForURL("**/design-system/tokens/");
@@ -129,7 +146,8 @@ export const auditPublishedNavigation = async (browser, origin, screenshotDir) =
       await noScript.goto(base);
       const chapter = noScript.locator(".chapter-index .chapter").first();
       await chapter.locator("summary").click();
-      assert.equal(await chapter.getByRole("link").count(), sections[0].pages.length);
+      await chapter.getByRole("link").nth(chapters[0].pages.length - 1).waitFor();
+      assert.equal(await chapter.getByRole("link").count(), chapters[0].pages.length);
       await noScript.getByRole("navigation", { name: "분야 바로가기" }).getByRole("link", { name: "AI" }).click();
       await noScript.waitForURL(url => url.hash === "#section-ai");
     } finally {
