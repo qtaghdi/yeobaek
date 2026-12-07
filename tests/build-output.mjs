@@ -78,6 +78,11 @@ for (const route of sourceRoutes) {
   if (notes) {
     assert.doesNotMatch(page, /참고 자료 요약|<h2[^>]*id="참고-자료"/, `${route}: 참고 자료 제목 중복`);
     const entries = [...notes.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(match => match[1]);
+    if (route === "language/async-requests") {
+      for (const entry of entries) {
+        assert.match(entry, /data-footnote-backref/, `${route}: 모든 참고 자료에 본문 복귀 링크`);
+      }
+    }
     const urls = entries.map(entry => {
       const links = [...entry.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].filter(match => !match[0].includes("data-footnote-backref"));
       assert.equal(links.length, 1, `${route}: 항목마다 링크 하나`);
@@ -125,6 +130,7 @@ for (const route of catalog) {
 }
 const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
 assert.deepEqual([...readme.matchAll(/https:\/\/qtaghdi\.github\.io\/yeobaek\/([^\s)]+)\/\)/g)].map(match => match[1]), catalog);
+assert.equal(Number(readme.match(/현재 공개한 기술 글 (\d+)편/)?.[1]), catalog.length, "README 공개 글 수");
 const home = await read("index.html");
 assert.ok(!(await readdir(dist)).includes("start"));
 const notFound = await read("404.html");
