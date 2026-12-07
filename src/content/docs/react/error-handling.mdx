@@ -22,6 +22,8 @@ API 통신은 성공했을 때만 생각하면 금방 구현할 수 있습니다
 
 메시지가 서버에서 결정되면 서비스의 언어를 변경했을 때 프론트가 원하는 표현으로 바꾸기도 어렵습니다. 서버와 클라이언트가 고정된 오류 코드에 합의하고, 사용자에게 보여줄 문장은 프론트에서 맥락에 맞게 작성하는 편이 좋습니다.
 
+HTTP API의 오류 구조를 공통 형식으로 정해야 한다면 [RFC 9457의 Problem Details](https://www.rfc-editor.org/rfc/rfc9457.html#section-3)도 참고할 수 있습니다. 이 표준은 `type`, `title`, `status`, `detail`, `instance`와 확장 멤버를 정의합니다. 아래 예시의 `code`는 표준 필드를 그대로 옮긴 값이 아니라 서비스가 별도로 합의한 애플리케이션 오류 코드입니다.
+
 ```ts
 type AppError = {
   code: string;

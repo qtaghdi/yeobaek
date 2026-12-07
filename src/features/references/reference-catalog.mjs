@@ -736,7 +736,7 @@ export default {
   },
   "https://www.rfc-editor.org/rfc/rfc9457.html#section-3": {
     "title": "RFC 9457 Problem Details",
-    "summary": "오류의 기계 판독 형식과 검증 오류가 있는 위치를 표현하는 확장 예제를 제시합니다."
+    "summary": "HTTP API 오류의 기계 판독 형식인 type, title, status, detail, instance와 확장 멤버를 정의합니다."
   },
   "https://www.w3.org/TR/clipboard-apis/#dom-clipboard-writetext": {
     "title": "Clipboard API writeText",
