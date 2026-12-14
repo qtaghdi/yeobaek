@@ -246,6 +246,10 @@ export default {
     "title": "React: State as a Snapshot",
     "summary": "React 렌더마다 상태 값이 스냅샷으로 제공되고 이벤트 핸들러에서 그 값을 참조하는 원리를 설명합니다."
   },
+  "https://reactrouter.com/how-to/navigation-blocking": {
+    "title": "React Router: Navigation Blocking",
+    "summary": "앱 내부 이동을 차단하고, 차단한 이동을 이어가거나 취소하는 방법을 예제로 설명합니다."
+  },
   "https://github.com/Oddmash/oddmash-ui/issues/95": {
     "title": "Oddmash UI #95",
     "summary": "ClipboardButton과 관리형 Toast를 제공해 복사 요청 및 알림의 상태를 공통화하는 기능 제안입니다."
@@ -321,6 +325,10 @@ export default {
   "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch": {
     "title": "MDN: Using Fetch",
     "summary": "Fetch API의 요청, 응답 확인, 본문 처리와 오류 처리를 설명합니다."
+  },
+  "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#checking_response_status": {
+    "title": "MDN: Fetch 응답 상태 확인",
+    "summary": "Fetch는 HTTP 오류 응답에도 이행될 수 있으며 Response.ok는 200번대 HTTP 상태를 나타냅니다."
   },
   "https://developer.mozilla.org/en-US/docs/Web/API/AbortController": {
     "title": "MDN: AbortController",

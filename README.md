@@ -9,7 +9,7 @@
 
 ## 목차
 
-현재 공개한 기술 글 108편을 사이트의 탐색 순서대로 정리했습니다.
+현재 공개한 기술 글 109편을 사이트의 탐색 순서대로 정리했습니다.
 
 ### 프론트엔드
 
@@ -58,6 +58,7 @@
   - [프론트는 에러 전처리가 불가능할까?](https://qtaghdi.github.io/yeobaek/react/error-handling/)
   - [Auth가 쉽다는 당신에게](https://qtaghdi.github.io/yeobaek/react/auth-lifecycle/)
   - [같은 버튼을 두 번 눌렀을 때 요청은 몇 번 나가야 할까요?](https://qtaghdi.github.io/yeobaek/react/double-click-and-idempotency/)
+  - [저장이 끝났는데도 왜 화면을 떠나면 안 될까요?](https://qtaghdi.github.io/yeobaek/react/save-and-leave-while-editing/)
   - [검색창이 비어 있는데 목록 요청이 한 번 더 나갑니다](https://qtaghdi.github.io/yeobaek/react/query-keys-and-first-render/)
   - [새로고침에 실패해도 읽던 메일은 남아야 합니다](https://qtaghdi.github.io/yeobaek/react/cached-inbox-refresh/)
   - [종료된 앱에서 결재 알림을 누르면 어디로 가야 할까요?](https://qtaghdi.github.io/yeobaek/react/notification-cold-start-routing/)

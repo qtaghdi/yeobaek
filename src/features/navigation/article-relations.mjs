@@ -259,6 +259,12 @@ const topicGroups = [
     "architecture/testing"
   ],
   [
+    "react/save-and-leave-while-editing",
+    "react/controlled-input",
+    "react/state-snapshot",
+    "react/double-click-and-idempotency"
+  ],
+  [
     "architecture/missing-route-500-vs-404",
     "architecture/delivery",
     "architecture/testing",

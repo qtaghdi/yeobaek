@@ -80,6 +80,7 @@ export const documentSections = [
           "react/error-handling",
           "react/auth-lifecycle",
           "react/double-click-and-idempotency",
+          "react/save-and-leave-while-editing",
           "react/query-keys-and-first-render",
           "react/cached-inbox-refresh",
           "react/notification-cold-start-routing",
