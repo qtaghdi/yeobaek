@@ -632,6 +632,18 @@ export default {
     "title": "Bigtablet 컴포넌트별 CSS 문서",
     "summary": "전체 스타일 진입점을 제거할 때 소비 앱에서 확인할 설정을 설명한 변경입니다."
   },
+  "https://pnpm.io/cli/pack": {
+    "title": "pnpm pack 문서",
+    "summary": "배포할 tarball을 만들고 dry-run으로 포함 파일과 매니페스트를 확인하는 방법을 설명합니다."
+  },
+  "https://pnpm.io/cli/add": {
+    "title": "pnpm add 문서",
+    "summary": "레지스트리 패키지뿐 아니라 로컬 디렉터리와 tarball을 의존성으로 설치하는 방법을 설명합니다."
+  },
+  "https://nodejs.org/api/packages.html#package-entry-points": {
+    "title": "Node.js 패키지 진입점 문서",
+    "summary": "package.json의 main과 exports가 패키지의 공개 진입점을 정의하는 방식을 설명합니다."
+  },
   "https://github.com/Bigtablet/bigtablet-design-system/commit/32972ad735ff921c2bfc1fa84867cfb50dd1dc96": {
     "title": "Bigtablet 오버레이 전환",
     "summary": "오버레이에 CSS 전환과 렌더링 유지 상태를 적용한 변경입니다."
