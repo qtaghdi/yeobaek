@@ -6,6 +6,7 @@ description: "Review or evaluate Yeobaek articles and examples for correctness, 
 # 품질 검수
 
 - Inspect the original article, code, evidence and rendered page. Record route, revision, environment and observation. Source inventory cannot certify rendered quality.
+- Review author-confirmed private experience separately from technical evidence. Check that the account stays within the shareable facts and contains no nonpublic links, code, documents, data or screenshots. Verify general technical claims from public sources or a reproducible example. Do not reject a confirmed account solely for lacking a public project link, or treat a hypothetical example as an observed result.
 - Score separately: factual accuracy/provenance; conceptual depth; practical usefulness; visual mechanism; actual interaction/accessibility. Use 0 (missing or wrong), 1 (partial), 2 (clear and evidenced). Skip visual or interaction only with a reason. Any incorrect fact or broken action blocks release regardless of total.
 - Check the first reading journey and the difficult boundary case. Verify links, anchors, search/contents registration, keyboard and pointer, theme, mobile layout, reduced motion and no unrelated side effects. Inspect output and geometry; don't certify quality from green CI alone.
 - Match each reader instruction to the exact rendered DOM element, accessible name and actual interaction contract; a generated source link and its citation number must share one anchor and one tooltip. Distinguish observed behavior from proposed demo behavior.
