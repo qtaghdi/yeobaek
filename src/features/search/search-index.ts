@@ -36,6 +36,8 @@ export const searchTopics: Record<string, { category: string; keywords: string[]
 };
 
 export const articleKeywords: Record<string, string[]> = {
+  "accessibility/active-button-text-contrast": ["WCAG", "opacity", "대비", "활성화", "Playwright"],
+  "architecture/missing-route-500-vs-404": ["Cloudflare Workers", "Astro", "Wrangler", "404", "500", "ASSETS", "스모크 테스트"],
   "accessibility/focus-ring": ["focus", "focus-visible", "포커스", "키보드", "outline"],
   "accessibility/semantic-controls": ["HTML", "시맨틱", "버튼", "링크", "button"],
   "accessibility/tab-order": ["tabindex", "Tab", "키보드", "포커스"],

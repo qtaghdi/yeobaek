@@ -1,4 +1,5 @@
 import { getCollection, render } from "astro:content";
+import { documentSections } from "src/features/navigation/document-sections.mjs";
 import { articleKeywords, searchTopics, type SearchArticle } from "src/features/search/search-index";
 
 export const prerender = true;
@@ -40,15 +41,20 @@ const sectionsOf = (body: string, headings: { text: string; slug: string }[]) =>
 export const GET = async () => {
   const articles = await getCollection("docs", ({ id, data }) => id.includes("/") && !data.draft);
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-  const index: SearchArticle[] = await Promise.all(articles.map(async (entry) => {
-    const { id, data, body } = entry;
+  const byId = new Map(articles.map(entry => [entry.id, entry]));
+  const ordered = documentSections.flatMap(section => section.chapters.flatMap(chapter =>
+    chapter.pages.map(id => ({ id, category: chapter.title }))));
+  const index: SearchArticle[] = await Promise.all(ordered.map(async ({ id, category }) => {
+    const entry = byId.get(id);
+    if (!entry) throw new Error(`Missing public article: ${id}`);
+    const { data, body } = entry;
     const { headings } = await render(entry);
     const topic = searchTopics[id.split("/")[0]];
     return {
       id,
       title: data.title,
       description: data.description ?? "",
-      category: id === "browser/layout-observation" ? "CSS·텍스트·렌더링" : ["architecture/testing", "architecture/delivery"].includes(id) ? "검증·배포·운영" : topic?.category ?? "",
+      category,
       url: base + "/" + id + "/",
       keywords: [...new Set([...(articleKeywords[id] ?? []), ...(topic?.keywords ?? [])])],
       sections: sectionsOf(body ?? "", headings),

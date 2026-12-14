@@ -156,7 +156,9 @@ if (process.env.CI) {
   assert.deepEqual(links, expected.map(article => article.id));
 }
 const index = JSON.parse(await read("search-index.json"));
-assert.ok(index.length >= 37);
+assert.deepEqual(index.map(entry => entry.id), catalog, "search index follows the public article order");
+const chapterById = new Map(documentSections.flatMap(section => section.chapters.flatMap(chapter => chapter.pages.map(id => [id, chapter.title]))));
+assert.ok(index.every(entry => entry.category === chapterById.get(entry.id)), "search categories follow the public chapters");
 assert.ok(index.every(entry => entry.url.startsWith("/yeobaek/") && entry.sections.length));
 assert.ok(!(await readdir(dist)).includes("lab"));
 console.log(`Verified ${sourceRoutes.length} document routes, search index and visual scenes.`);

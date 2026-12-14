@@ -29,6 +29,7 @@ export const documentSections = [
           "accessibility/locale-switch-restore-position",
           "accessibility/escape-in-nested-overlays",
           "accessibility/status-message-live-region",
+          "accessibility/active-button-text-contrast",
         ],
       },
       {
@@ -182,6 +183,7 @@ export const documentSections = [
           "architecture/mutation-testing-missing-assertions",
           "architecture/shared-package-consumer-checks",
           "architecture/fixed-time-for-browser-captures",
+          "architecture/missing-route-500-vs-404",
         ],
       },
       {
