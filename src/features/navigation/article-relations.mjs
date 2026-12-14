@@ -251,6 +251,18 @@ const topicGroups = [
     "ai/restored-and-live-observation-identity",
     "ai/observations-and-single-pass",
     "backend/restore-state-with-utc-timestamps"
+  ],
+  [
+    "accessibility/active-button-text-contrast",
+    "accessibility/disabled-state",
+    "accessibility/focus-ring",
+    "architecture/testing"
+  ],
+  [
+    "architecture/missing-route-500-vs-404",
+    "architecture/delivery",
+    "architecture/testing",
+    "react/error-handling"
   ]
 ];
 

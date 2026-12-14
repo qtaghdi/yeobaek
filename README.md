@@ -9,7 +9,7 @@
 
 ## 목차
 
-현재 공개한 기술 글 106편을 사이트의 탐색 순서대로 정리했습니다.
+현재 공개한 기술 글 108편을 사이트의 탐색 순서대로 정리했습니다.
 
 ### 프론트엔드
 
@@ -29,6 +29,7 @@
   - [언어를 바꿔도 읽던 위치를 유지할 수 있을까요?](https://qtaghdi.github.io/yeobaek/accessibility/locale-switch-restore-position/)
   - [메뉴 위에서 Escape를 누르면 모달도 닫혀야 할까요?](https://qtaghdi.github.io/yeobaek/accessibility/escape-in-nested-overlays/)
   - [저장 토스트가 보이는데 왜 읽히지 않을까요?](https://qtaghdi.github.io/yeobaek/accessibility/status-message-live-region/)
+  - [활성화된 버튼의 글자는 언제부터 읽혀야 할까?](https://qtaghdi.github.io/yeobaek/accessibility/active-button-text-contrast/)
 - CSS·텍스트·렌더링
   - [CSS를 덮어썼는데 적용되지 않는 이유](https://qtaghdi.github.io/yeobaek/css/cascade/)
   - [flex: 1인데 왜 화면 밖으로 넘어갈까?](https://qtaghdi.github.io/yeobaek/css/flex-overflow/)
@@ -108,6 +109,7 @@
   - [조건을 뒤집었는데도 테스트가 통과한다면](https://qtaghdi.github.io/yeobaek/architecture/mutation-testing-missing-assertions/)
   - [공통 패키지의 테스트가 초록색인데 소비 앱은 왜 깨질까요?](https://qtaghdi.github.io/yeobaek/architecture/shared-package-consumer-checks/)
   - [같은 화면을 찍었는데 날짜가 왜 달라질까요?](https://qtaghdi.github.io/yeobaek/architecture/fixed-time-for-browser-captures/)
+  - [없는 경로가 왜 404 대신 500을 반환할까요?](https://qtaghdi.github.io/yeobaek/architecture/missing-route-500-vs-404/)
 - 도구 연동과 파일 형식
   - [재생 위치가 40초면 Discord에는 무엇을 보내야 할까?](https://qtaghdi.github.io/yeobaek/integrations/apple-music-presence/)
   - [Word 드롭다운에서 항목 하나를 고르면 문서에는 뭐가 바뀔까?](https://qtaghdi.github.io/yeobaek/integrations/docx-dropdown-choice/)
