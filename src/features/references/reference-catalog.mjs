@@ -723,6 +723,14 @@ export default {
     "title": "Stryker 변이 테스트",
     "summary": "코드에 작은 변이를 적용해 기존 테스트가 결과 차이를 잡는지 확인하는 도구입니다."
   },
+  "https://stryker-mutator.io/docs/mutation-testing-elements/equivalent-mutants/": {
+    "title": "Stryker 동등 변이",
+    "summary": "코드 변경이 관찰 가능한 결과를 바꾸지 않아 테스트로 구분할 수 없는 동등 변이와 그 한계를 설명합니다."
+  },
+  "https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/": {
+    "title": "Stryker 변이 상태와 지표",
+    "summary": "변이가 제거되거나 살아남거나 실행되지 않은 상태를 나누고 변이 점수를 계산하는 기준입니다."
+  },
   "https://turbo.hotwired.dev/reference/events": {
     "title": "Turbo 렌더 이벤트",
     "summary": "문서 렌더 전후의 이벤트와 본문 교체 및 모핑 방식에 관한 계약입니다."
