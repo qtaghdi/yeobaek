@@ -310,6 +310,10 @@ export default {
     "title": "Query Invalidation",
     "summary": "관련 캐시를 stale로 표시하고 활성 조회를 갱신하는 invalidateQueries의 동작을 설명합니다."
   },
+  "https://tanstack.com/query/latest/docs/framework/react/guides/ssr": {
+    "title": "TanStack Query: Server Rendering & Hydration",
+    "summary": "서버에서 미리 조회한 캐시를 브라우저에 복원하는 절차와 첫 렌더 뒤 데이터 갱신 조건을 설명합니다."
+  },
   "https://github.com/qtaghdi/foloom/pull/31": {
     "title": "qtaghdi/foloom #31",
     "summary": "동일한 XLSX 저장이 revision과 undo 이력을 늘리지 않도록 하고 유휴 편집기의 동기화를 개선한 PR입니다."

@@ -26,3 +26,20 @@ test("목록 조회와 키 생성 함수는 동일한 캐시 키를 사용한다
 
   assert.deepEqual(keys[0], keys[1]);
 });
+
+test("첫 화면의 목록 키는 공백을 정리하고 페이지를 구분한다", async () => {
+  const article = await readFile(
+    new URL("../src/content/docs/react/query-keys-and-first-render.mdx", import.meta.url),
+    "utf8",
+  );
+  const code = article.match(/```js\n([\s\S]+?)```/)?.[1];
+  assert.ok(code, "실행할 목록 캐시 예제가 있어야 한다");
+
+  const results = [];
+  runInNewContext(code, { console: { log: (value) => results.push(value) } });
+  assert.deepEqual(results.map((value) => Array.isArray(value) ? [...value] : value), [
+    undefined,
+    ["고객 A"],
+    undefined,
+  ]);
+});
